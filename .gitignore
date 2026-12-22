@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment files (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Local test submissions (temporary persistence)
+data/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local tunnels / tooling
+.ngrok*
+.DS_Store
+Thumbs.db
