@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estados de solicitud - Mindora</title>
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #1f2d27;
+      --muted: #63736b;
+      --border: #dbe5df;
+      --primary: #1f6f54;
+      --primary-hover: #185a44;
+      --danger: #b42318;
+      --ok-bg: #e7f6ee;
+      --ok-text: #17603f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    main { max-width: 1020px; margin: 0 auto; }
+
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    p { margin: 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+
+    header { margin-bottom: 22px; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .token-box { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+    .field label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; }
+
+    input[type="password"], input[type="text"], select {
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input[type="password"] { width: 220px; }
+
+    button {
+      min-height: 38px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    button.secondary:hover:not(:disabled) { background: #f1f7f4; }
+
+    .section { margin-top: 22px; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .legend-card {
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--status-color, #8a9a91);
+      border-radius: 10px;
+    }
+    .legend-card .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .legend-card code { color: var(--muted); font-size: 11px; }
+    .legend-card p { color: var(--muted); font-size: 13px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e7efea;
+      color: #214f3e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-PENDING_REVIEW { --status-color: #d99a1e; }
+    .status-CONTEXT_RECEIVED { --status-color: #2b7bbb; }
+    .status-APPROVED { --status-color: #1f8a5b; }
+    .status-REJECTED { --status-color: #c0483f; }
+
+    .users { display: grid; gap: 10px; }
+
+    .user-card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .user-name { font-weight: 700; font-size: 16px; }
+    .user-meta { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .user-meta span + span::before { content: " · "; }
+    .user-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+
+    .empty {
+      padding: 18px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    #feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    #feedback.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    #feedback.warning { display: block; background: #fff3dd; color: #8a4b08; }
+    #feedback.error { display: block; background: #fdecea; color: var(--danger); }
+
+    @media (max-width: 640px) {
+      .user-card { grid-template-columns: 1fr; }
+      .user-actions { width: 100%; }
+      .user-actions select { flex: 1 1 150px; }
+      input[type="password"] { width: 100%; }
+      .token-box { width: 100%; }
+      .token-box .field { flex: 1 1 180px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Estados de solicitud</h1>
+      <p class="muted">
+        Cambia el estado de una solicitud para probar lo que ve tu clienta en WhatsApp.
+        Al guardar, el cambio se aplica al instante en <code>data/db.json</code> y se envía un mensaje
+        de WhatsApp a la usuaria con el nuevo estado.
+      </p>
+
+      <div class="topbar">
+        <div class="token-box">
+          <div class="field">
+            <label for="admin-token">Token de administración (solo si configuraste ADMIN_TOKEN)</label>
+            <input id="admin-token" type="password" autocomplete="off" placeholder="Déjalo vacío en local" />
+          </div>
+          <button id="reload-btn" type="button" class="secondary">Cargar / actualizar</button>
+        </div>
+        <p class="muted">Panel de prueba · Mindora</p>
+      </div>
+    </header>
+
+    <div id="feedback" role="status" aria-live="polite"></div>
+
+    <section class="section" aria-labelledby="legend-title">
+      <h2 id="legend-title">¿Qué significa cada estado?</h2>
+      <div id="legend" class="legend"></div>
+    </section>
+
+    <section class="section" aria-labelledby="users-title">
+      <div class="section-head">
+        <h2 id="users-title" style="margin: 0">Solicitudes registradas</h2>
+        <button id="refresh-btn" type="button" class="secondary">Actualizar lista</button>
+      </div>
+      <div id="users" class="users"></div>
+    </section>
+  </main>
+
+  <script>
+    const API = '/admin/api/estados';
+    const tokenInput = document.getElementById('admin-token');
+    const legendEl = document.getElementById('legend');
+    const usersEl = document.getElementById('users');
+    const feedbackEl = document.getElementById('feedback');
+    let statuses = [];
+
+    const urlToken = new URLSearchParams(window.location.search).get('token');
+    if (urlToken) {
+      tokenInput.value = urlToken;
+      sessionStorage.setItem('adminToken', urlToken);
+    } else {
+      tokenInput.value = sessionStorage.getItem('adminToken') || '';
+    }
+
+    tokenInput.addEventListener('change', () => {
+      const token = tokenInput.value.trim();
+      if (token) sessionStorage.setItem('adminToken', token);
+      else sessionStorage.removeItem('adminToken');
+    });
+
+    function showFeedback(message, type = 'ok') {
+      feedbackEl.textContent = message;
+      feedbackEl.className = type;
+    }
+
+    function clearFeedback() {
+      feedbackEl.textContent = '';
+      feedbackEl.className = '';
+    }
+
+    async function api(path = '', options = {}) {
+      const token = tokenInput.value.trim() || sessionStorage.getItem('adminToken') || '';
+      const headers = { ...(options.body ? { 'Content-Type': 'application/json' } : {}) };
+      if (token) headers['X-Admin-Token'] = token;
+
+      const response = await fetch(`${API}${path}`, { ...options, headers });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `Error ${response.status}`);
+      return data;
+    }
+
+    function makeBadge(status, label) {
+      const badge = document.createElement('span');
+      badge.className = `badge status-${status}`;
+      badge.textContent = label;
+      return badge;
+    }
+
+    function renderLegend(list) {
+      legendEl.replaceChildren();
+      for (const status of list) {
+        const card = document.createElement('article');
+        card.className = `legend-card status-${status.id}`;
+
+        const top = document.createElement('div');
+        top.className = 'top';
+        top.appendChild(makeBadge(status.id, status.label));
+
+        const code = document.createElement('code');
+        code.textContent = status.id;
+        top.appendChild(code);
+
+        const description = document.createElement('p');
+        description.textContent = status.description;
+
+        card.append(top, description);
+        legendEl.appendChild(card);
+      }
+    }
+
+    function formatDate(value) {
+      if (!value) return '-';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return String(value);
+      return date.toLocaleString('es-CO', {
+        timeZone: 'America/Bogota',
+        dateStyle: 'short',
+        timeStyle: 'short'
+      });
+    }
+
+    async function saveStatus(user, select, button) {
+      button.disabled = true;
+      button.textContent = 'Guardando...';
+      clearFeedback();
+
+      try {
+        const data = await api(`/${encodeURIComponent(user.waId)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: select.value })
+        });
+        await load({ silent: true });
+        const warning = Boolean(data.warning);
+        const text = warning
+          ? `${data.message} ${data.warning}`
+          : (data.message || 'Estado actualizado.');
+        showFeedback(text, warning ? 'warning' : 'ok');
+      } catch (error) {
+        showFeedback(error.message, 'error');
+        button.disabled = false;
+        button.textContent = 'Guardar';
+      }
+    }
+
+    function renderUsers(list) {
+      usersEl.replaceChildren();
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'No hay usuarios con solicitudes registradas.';
+        usersEl.appendChild(empty);
+        return;
+      }
+
+      for (const user of list) {
+        const card = document.createElement('article');
+        card.className = 'user-card';
+
+        const info = document.createElement('div');
+
+        const name = document.createElement('div');
+        name.className = 'user-name';
+        name.textContent = user.name || 'Sin nombre';
+
+        const meta = document.createElement('div');
+        meta.className = 'user-meta';
+        const parts = [
+          `WhatsApp: ${user.waId}`,
+          `Radicado: ${user.request.id || '-'}`,
+          `Tipo: ${user.userType || '-'}`,
+          `Sesión: ${user.sessionState || 'sin sesión'}`
+        ];
+        for (const part of parts) {
+          const span = document.createElement('span');
+          span.textContent = part;
+          meta.appendChild(span);
+        }
+
+        const dates = document.createElement('div');
+        dates.className = 'user-meta';
+        dates.textContent = `Radicada: ${formatDate(user.request.submittedAt)}`;
+
+        info.append(name, meta, dates);
+
+        const actions = document.createElement('div');
+        actions.className = 'user-actions';
+
+        const field = document.createElement('div');
+        field.className = 'field';
+
+        const label = document.createElement('label');
+        const selectId = `status-${user.waId}`;
+        label.htmlFor = selectId;
+        label.textContent = 'Estado de la solicitud';
+
+        const select = document.createElement('select');
+        select.id = selectId;
+        for (const status of statuses) {
+          const option = document.createElement('option');
+          option.value = status.id;
+          option.textContent = `${status.label} (${status.id})`;
+          option.selected = status.id === user.request.status;
+          select.appendChild(option);
+        }
+
+        field.append(label, select);
+
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.textContent = 'Guardar';
+        save.addEventListener('click', () => saveStatus(user, select, save));
+
+        actions.append(field, save);
+        card.append(info, actions);
+        usersEl.appendChild(card);
+      }
+    }
+
+    async function load({ silent = false } = {}) {
+      if (!silent) clearFeedback();
+      const buttons = [document.getElementById('reload-btn'), document.getElementById('refresh-btn')];
+      buttons.forEach((button) => { button.disabled = true; });
+
+      try {
+        const data = await api();
+        statuses = data.statuses || [];
+        renderLegend(statuses);
+        renderUsers(data.users || []);
+        if (!silent) {
+          showFeedback('Estados cargados. Puedes cambiar una solicitud y guardar.', 'ok');
+        }
+      } catch (error) {
+        showFeedback(`No se pudo cargar el panel: ${error.message}`, 'error');
+        legendEl.replaceChildren();
+        usersEl.replaceChildren();
+      } finally {
+        buttons.forEach((button) => { button.disabled = false; });
+      }
+    }
+
+    document.getElementById('reload-btn').addEventListener('click', () => load());
+    document.getElementById('refresh-btn').addEventListener('click', () => load());
+    load();
+  </script>
+</body>
+</html>

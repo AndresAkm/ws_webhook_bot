@@ -33,7 +33,7 @@ export function isValidFullName(text) {
 }
 
 /**
- * 5-15 digits for cédula / TI / CE; 5-15 alphanumeric characters for passport.
+ * 6-10 digits for cédula / CE; 5-15 alphanumeric characters for passport.
  */
 export function isValidDocumentNumber(text, tipoDoc) {
   if (typeof text !== 'string') return false;
@@ -45,23 +45,20 @@ export function isValidDocumentNumber(text, tipoDoc) {
     return /^[A-Za-z0-9]{5,15}$/.test(value);
   }
 
-  return /^\d{5,15}$/.test(value);
+  return /^\d{6,10}$/.test(value);
 }
 
-/**
- * DD/MM/YYYY, real calendar date, not in the future, age between 1 and 120.
- */
-export function isValidBirthDate(text) {
-  if (typeof text !== 'string') return false;
+function parseBirthDate(text) {
+  if (typeof text !== 'string') return null;
 
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());
-  if (!match) return false;
+  if (!match) return null;
 
   const day = Number(match[1]);
   const month = Number(match[2]);
   const year = Number(match[3]);
 
-  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
 
   const date = new Date(Date.UTC(year, month - 1, day));
   const isRealDate =
@@ -69,19 +66,37 @@ export function isValidBirthDate(text) {
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day;
 
-  if (!isRealDate) return false;
+  if (!isRealDate) return null;
 
   const today = getTodayInBogota();
   const todayUtc = Date.UTC(today.year, today.month - 1, today.day);
 
-  if (date.getTime() > todayUtc) return false;
+  if (date.getTime() > todayUtc) return null;
 
   let age = today.year - year;
   if (today.month < month || (today.month === month && today.day < day)) {
     age -= 1;
   }
 
-  return age >= 1 && age <= 120;
+  return { age };
+}
+
+/**
+ * DD/MM/YYYY, real calendar date, not in the future, age between 1 and 120.
+ */
+export function isValidBirthDate(text) {
+  const parsed = parseBirthDate(text);
+  if (!parsed) return false;
+  return parsed.age >= 1 && parsed.age <= 120;
+}
+
+/**
+ * DD/MM/YYYY, real calendar date, age between 18 and 120.
+ */
+export function isAdultBirthDate(text) {
+  const parsed = parseBirthDate(text);
+  if (!parsed) return false;
+  return parsed.age >= 18 && parsed.age <= 120;
 }
 
 /**

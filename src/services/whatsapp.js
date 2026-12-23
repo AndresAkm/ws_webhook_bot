@@ -298,6 +298,92 @@ export async function sendInteractiveList(toOrOptions, bodyText, sectionsArg, op
 }
 
 /**
+ * Sends an approved Meta template message. Required when no 24h customer
+ * service window is open (e.g. first B2B contact).
+ */
+export async function sendTemplateMessage(to, templateName, languageCode = 'es', bodyParams = []) {
+  assertValidRecipient(to);
+
+  if (!templateName || typeof templateName !== 'string') {
+    throw new Error('[whatsapp] sendTemplateMessage requires a template name');
+  }
+
+  const template = {
+    name: templateName,
+    language: { code: languageCode || 'es' }
+  };
+
+  if (Array.isArray(bodyParams) && bodyParams.length > 0) {
+    template.components = [
+      {
+        type: 'body',
+        parameters: bodyParams.map((value) => ({ type: 'text', text: String(value) }))
+      }
+    ];
+  }
+
+  const data = await sendMessage(
+    {
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to,
+      type: 'template',
+      template
+    },
+    'sendTemplateMessage'
+  );
+
+  console.log('[whatsapp] Template message sent', {
+    to,
+    template: templateName,
+    messageId: data?.messages?.[0]?.id
+  });
+  return data;
+}
+
+/**
+ * Sends an interactive CTA URL button (used for the one-time private web form).
+ */
+export async function sendCtaUrlButton(to, bodyText, url, options = {}) {
+  assertValidRecipient(to);
+
+  if (!url || typeof url !== 'string') {
+    throw new Error('[whatsapp] sendCtaUrlButton requires a valid URL');
+  }
+
+  const displayText = options.displayText || 'Abrir enlace';
+  if (displayText.length > 20) {
+    throw new Error('[whatsapp] CTA display text exceeds 20 characters');
+  }
+
+  const interactive = {
+    type: 'cta_url',
+    body: { text: bodyText },
+    action: {
+      name: 'cta_url',
+      parameters: { display_text: displayText, url }
+    }
+  };
+
+  if (options.header) interactive.header = { type: 'text', text: options.header };
+  if (options.footer) interactive.footer = { type: 'text', text: options.footer };
+
+  const data = await sendMessage(
+    {
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to,
+      type: 'interactive',
+      interactive
+    },
+    'sendCtaUrlButton'
+  );
+
+  console.log('[whatsapp] CTA URL button sent', { to, messageId: data?.messages?.[0]?.id });
+  return data;
+}
+
+/**
  * Downloads media uploaded by a user (payment receipts: images / PDFs).
  * Meta requires two steps:
  *   1. GET /{media-id} -> returns metadata with a short-lived lookaside URL.

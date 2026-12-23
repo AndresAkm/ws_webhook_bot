@@ -1,0 +1,112 @@
+{
+  "users": [
+    {
+      "waId": "573001112233",
+      "userType": "active_patient",
+      "name": "Laura Martínez",
+      "therapist": {
+        "name": "Dra. Paula Rincón",
+        "schedule": "Lunes y miércoles de 8:00 a.m. a 12:00 m.; viernes de 2:00 p.m. a 6:00 p.m."
+      },
+      "nextAppointment": {
+        "id": "cita_mock_001",
+        "date": "2026-12-28",
+        "time": "09:00",
+        "amountCOP": 150000,
+        "status": "PENDING_PAYMENT"
+      },
+      "b2b": {
+        "status": "NONE",
+        "waitlist": false,
+        "company": null
+      }
+    },
+    {
+      "waId": "573002223344",
+      "userType": "active_patient",
+      "name": "Andrés Ramírez",
+      "therapist": {
+        "name": "Dr. Mateo Salazar",
+        "schedule": "Martes y jueves de 9:00 a.m. a 1:00 p.m."
+      },
+      "nextAppointment": {
+        "id": "cita_mock_002",
+        "date": "2026-12-30",
+        "time": "11:00",
+        "amountCOP": 180000,
+        "status": "CONFIRMED"
+      },
+      "b2b": {
+        "status": "NONE",
+        "waitlist": false,
+        "company": null
+      }
+    },
+    {
+      "waId": "573004445566",
+      "userType": "b2b_waitlist",
+      "name": "Carlos Gómez",
+      "company": "Empresa Demo S.A.S.",
+      "b2b": {
+        "status": "ACTIVE",
+        "waitlist": true,
+        "company": "Empresa Demo S.A.S."
+      },
+      "therapist": null,
+      "nextAppointment": null
+    },
+    {
+      "waId": "573005556677",
+      "userType": "request_submitted",
+      "name": "Sofía Torres",
+      "therapist": null,
+      "nextAppointment": null,
+      "b2b": {
+        "status": "NONE",
+        "waitlist": false,
+        "company": null
+      },
+      "request": {
+        "id": "sub_demo_001",
+        "status": "PENDING_REVIEW",
+        "submittedAt": "2026-12-20T15:00:00.000Z",
+        "flowType": "FLOW_3_B2C",
+        "data": {
+          "convenio": "Convenio Particular",
+          "terapia": "Terapia Individual",
+          "terapiaId": "terapia_individual",
+          "nombre": "Sofía Torres",
+          "tipoDocumento": "Cédula",
+          "numeroDocumento": "1020304050",
+          "fechaNacimiento": "15/05/1995",
+          "genero": "Femenino",
+          "celular": "573005556677",
+          "correo": "sofia.torres@example.com",
+          "pais": "Colombia",
+          "datosDe": "Persona titular"
+        }
+      }
+    },
+    {
+      "waId": "573006667788",
+      "userType": "b2b_lead",
+      "name": "Diego Herrera",
+      "therapist": null,
+      "nextAppointment": null,
+      "source": "company",
+      "b2b": {
+        "status": "PENDING_VALIDATION",
+        "waitlist": false,
+        "company": null
+      },
+      "lead": {
+        "source": "company",
+        "createdAt": "2026-12-20T16:00:00.000Z",
+        "updatedAt": "2026-12-20T16:00:00.000Z"
+      }
+    }
+  ],
+  "sessions": {},
+  "policyAcceptances": {},
+  "submissions": []
+}

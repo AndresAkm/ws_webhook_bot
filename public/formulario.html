@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mindora | Formulario privado</title>
+  <style>
+    :root { color-scheme: light; --brand: #3f5f8f; --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --bg: #f8fafc; --err: #b91c1c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 18px 64px; }
+    header { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 22px; }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; color: var(--brand); }
+    p.lead { margin: 0; color: var(--muted); line-height: 1.5; }
+    .private-note { margin-top: 14px; font-size: .88rem; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 10px 12px; color: #3730a3; }
+    fieldset { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 0 0 18px; }
+    legend { font-weight: 700; padding: 0 6px; color: var(--brand); }
+    .question { padding: 14px 0; border-bottom: 1px solid #f1f5f9; }
+    .question:last-child { border-bottom: 0; }
+    .question > label.title { display: block; font-weight: 600; margin-bottom: 10px; line-height: 1.4; }
+    .option { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; line-height: 1.4; }
+    .option input { margin-top: 4px; }
+    .hint { display: block; color: var(--muted); font-size: .86rem; margin-top: 6px; }
+    textarea, input[type="text"], select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; background: #fff; }
+    textarea { min-height: 100px; resize: vertical; }
+    .error { color: var(--err); font-size: .86rem; margin-top: 6px; display: none; }
+    .error.visible { display: block; }
+    button[type="submit"] { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    button[type="submit"]:disabled { opacity: .55; cursor: not-allowed; }
+    #status { margin-top: 16px; padding: 14px; border-radius: 12px; display: none; line-height: 1.5; }
+    #status.ok { display: block; background: #dcfce7; border: 1px solid #86efac; color: #166534; }
+    #status.error { display: block; background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Cuestionario de match terapéutico</h1>
+      <p class="lead">Cuéntanos un poco sobre ti para ayudarte a encontrar al terapeuta ideal. Te tomará pocos minutos.</p>
+      <div class="private-note">Tus respuestas son confidenciales y se guardan en la plataforma privada de Mindora. No se comparten por WhatsApp.</div>
+    </header>
+
+    <form id="match-form" novalidate>
+      <fieldset>
+        <legend>Bloque A — Motivo y enfoque</legend>
+
+        <div class="question" data-question="razones_principales">
+          <label class="title">1. ¿Cuáles son las razones principales por las que quieres iniciar un proceso de psicoterapia?</label>
+          <div id="razones_principales_options"></div>
+          <div class="error" id="error_razones_principales">Selecciona al menos una opción.</div>
+        </div>
+
+        <div class="question" data-question="razon_identificada">
+          <label class="title">2. Sobre tus razones para iniciar un proceso de psicoterapia, ¿cuál de estas te identifica mejor?</label>
+          <div id="razon_identificada_options"></div>
+          <div class="error" id="error_razon_identificada">Selecciona una opción.</div>
+        </div>
+
+        <div class="question" data-question="expectativas_terapia">
+          <label class="title">3. Tus expectativas con la terapia son...</label>
+          <div id="expectativas_terapia_options"></div>
+          <div class="error" id="error_expectativas_terapia">Selecciona una opción.</div>
+        </div>
+
+        <div class="question" data-question="afirmacion_estilo_personal">
+          <label class="title">4. ¿Con cuál de las siguientes afirmaciones te sientes más identificado(a)?</label>
+          <div id="afirmacion_estilo_personal_options"></div>
+          <div class="error" id="error_afirmacion_estilo_personal">Selecciona una opción.</div>
+        </div>
+
+        <div class="question" data-question="afirmacion_proceso_terapia">
+          <label class="title">5. ¿Con cuál de las siguientes afirmaciones te sientes más identificado(a)?</label>
+          <div id="afirmacion_proceso_terapia_options"></div>
+          <div class="error" id="error_afirmacion_proceso_terapia">Selecciona una opción.</div>
+        </div>
+
+        <div class="question" data-question="afirmacion_rol_terapeuta">
+          <label class="title">6. ¿Con cuál de las siguientes afirmaciones te sientes más identificado(a)?</label>
+          <div id="afirmacion_rol_terapeuta_options"></div>
+          <div class="error" id="error_afirmacion_rol_terapeuta">Selecciona una opción.</div>
+        </div>
+
+        <div class="question" data-question="cambios_esperados">
+          <label class="title" for="cambios_esperados">7. ¿Qué cambios esperas lograr con la terapia?</label>
+          <textarea id="cambios_esperados" name="cambios_esperados" maxlength="1000" required></textarea>
+          <div class="error" id="error_cambios_esperados">Cuéntanos brevemente qué cambios esperas lograr.</div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Bloque B — Preferencias adicionales</legend>
+
+        <div class="question" data-question="preferencia_sexo_terapeuta">
+          <label class="title">8. Si es importante para ti elegir el sexo de tu psicoterapeuta, cuéntanos tu preferencia:</label>
+          <div id="preferencia_sexo_terapeuta_options"></div>
+          <div class="error" id="error_preferencia_sexo_terapeuta">Selecciona una opción.</div>
+        </div>
+
+        <div class="question" data-question="enfoque_preferido">
+          <label class="title" for="enfoque_preferido">9. ¿Tienes algún enfoque de psicoterapia preferido?</label>
+          <input id="enfoque_preferido" name="enfoque_preferido" type="text" maxlength="200" placeholder="Ej: Cognitivo-conductual, Psicoanalítico, Humanista..." />
+          <span class="hint">Este campo es opcional. Si no conoces los enfoques, puedes dejarlo en blanco.</span>
+        </div>
+
+        <div class="question" data-question="idioma_preferido">
+          <label class="title" for="idioma_preferido">10. ¿En qué idioma prefieres tu terapia?</label>
+          <select id="idioma_preferido" name="idioma_preferido" required>
+            <option value="Español" selected>Español</option>
+            <option value="Inglés">Inglés</option>
+            <option value="Portugués">Portugués</option>
+            <option value="Francés">Francés</option>
+          </select>
+          <div class="error" id="error_idioma_preferido">Selecciona un idioma.</div>
+        </div>
+
+        <div class="question" data-question="modalidad_preferida">
+          <label class="title">11. ¿Qué modalidad de terapia prefieres?</label>
+          <label class="option"><input type="radio" name="modalidad_preferida" value="Virtual" /> <span><strong>Virtual</strong> — Sesiones por videollamada desde cualquier lugar</span></label>
+          <label class="option"><input type="radio" name="modalidad_preferida" value="Presencial" /> <span><strong>Presencial</strong> — Solo disponible en Medellín, Colombia</span></label>
+          <div class="error" id="error_modalidad_preferida">Selecciona una modalidad.</div>
+        </div>
+      </fieldset>
+
+      <button type="submit" id="submit-btn">Enviar mis respuestas</button>
+      <div id="status" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <script>
+    const QUESTIONS = {
+      razones_principales: {
+        type: 'multi',
+        options: [
+          'Estoy teniendo dificultades en mis relaciones',
+          'Creo que puedo tener alguna condición psicológica (p. ej. depresión, ansiedad, etc.)',
+          'Me han diagnosticado una condición psicológica (p. ej. depresión, ansiedad, etc.)',
+          'He vivido eventos traumáticos',
+          'Me gustaría conocerme mejor y cuidar mi salud mental',
+          'Estoy en un proceso de duelo'
+        ]
+      },
+      razon_identificada: {
+        type: 'single',
+        options: [
+          'Me gustaría comprender cómo mis experiencias y relaciones pasadas siguen influyendo inconscientemente en mis relaciones y emociones actuales, para así transformarlas en aprendizajes útiles para mi presente.',
+          'Me gustaría identificar y modificar pensamientos y conductas que me generan malestar, así como desarrollar estrategias concretas y efectivas para manejar mis dificultades presentes.',
+          'Me gustaría explorar mis experiencias de vida, conocerme mejor y potenciar mi autenticidad, mi libertad personal y la capacidad de vivir de acuerdo con mis valores.'
+        ]
+      },
+      expectativas_terapia: {
+        type: 'single',
+        options: [
+          'Quiero entender los patrones invisibles que repito en mis relaciones y emociones, y encontrar nuevas formas de vivirlas en el presente.',
+          'Espero aprender técnicas claras y prácticas para manejar mejor mis pensamientos, emociones y comportamientos del día a día.',
+          'Busco un lugar donde pueda ser yo mismo(a), explorar lo que siento y crecer hacia una vida más auténtica y feliz.'
+        ]
+      },
+      afirmacion_estilo_personal: {
+        type: 'single',
+        options: [
+          'Soy analítico, creo que las personas siempre tienen un motivo oculto detrás de lo que dicen o hacen y me gusta llegar al fondo de las cosas.',
+          'Es importante para mí que las cosas sean lógicas y entiendo que mis problemas requieren soluciones puntuales y prácticas.',
+          'Siento que las emociones y el cuerpo son una parte importante de mi vida; en últimas, solo yo tengo las respuestas.'
+        ]
+      },
+      afirmacion_proceso_terapia: {
+        type: 'single',
+        options: [
+          'La terapia es un proceso profundo que puede tomar tiempo, porque busca cambios duraderos en mi forma de vivir y relacionarme.',
+          'La terapia debería ser práctica y enfocada, con resultados visibles en poco tiempo que me ayuden a resolver lo que enfrento hoy.',
+          'La terapia es un camino abierto de autoconocimiento que no siempre tiene un final fijo porque cada etapa de la vida trae nuevas formas de crecer.'
+        ]
+      },
+      afirmacion_rol_terapeuta: {
+        type: 'single',
+        options: [
+          'Me parece importante que mi terapeuta me ayude a descubrir patrones que yo mismo(a) no veo.',
+          'Me parece importante que mi terapeuta me guíe y me dé técnicas claras para aplicar.',
+          'Me parece importante que mi terapeuta me acompañe a explorar lo que siento y me dé libertad para encontrar mis propias respuestas.'
+        ]
+      },
+      preferencia_sexo_terapeuta: {
+        type: 'single',
+        options: ['Hombre', 'Mujer', 'No tengo preferencia']
+      }
+    };
+
+    function renderOptions() {
+      for (const [id, spec] of Object.entries(QUESTIONS)) {
+        const container = document.getElementById(`${id}_options`);
+        if (!container) continue;
+        spec.options.forEach((option, index) => {
+          const label = document.createElement('label');
+          label.className = 'option';
+          const input = document.createElement('input');
+          input.type = spec.type === 'multi' ? 'checkbox' : 'radio';
+          input.name = id;
+          input.value = option;
+          const span = document.createElement('span');
+          span.textContent = option;
+          label.append(input, span);
+          container.append(label);
+        });
+      }
+    }
+
+    const form = document.getElementById('match-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const statusBox = document.getElementById('status');
+    const token = new URLSearchParams(window.location.search).get('token') || '';
+
+    function showStatus(kind, message) {
+      statusBox.className = kind;
+      statusBox.textContent = message;
+    }
+
+    function setFieldError(id, visible) {
+      const el = document.getElementById(`error_${id}`);
+      if (el) el.className = visible ? 'error visible' : 'error';
+    }
+
+    function collectPayload() {
+      const payload = {};
+      for (const [id, spec] of Object.entries(QUESTIONS)) {
+        const inputs = [...document.querySelectorAll(`input[name="${id}"]:checked`)];
+        payload[id] = spec.type === 'multi' ? inputs.map((i) => i.value) : inputs[0]?.value || '';
+      }
+      payload.cambios_esperados = document.getElementById('cambios_esperados').value.trim();
+      payload.enfoque_preferido = document.getElementById('enfoque_preferido').value.trim();
+      payload.idioma_preferido = document.getElementById('idioma_preferido').value;
+      payload.modalidad_preferida = document.querySelector('input[name="modalidad_preferida"]:checked')?.value || '';
+      return payload;
+    }
+
+    function validate(payload) {
+      let ok = true;
+      for (const [id, spec] of Object.entries(QUESTIONS)) {
+        const value = payload[id];
+        const invalid = spec.type === 'multi' ? !Array.isArray(value) || value.length === 0 : !value;
+        setFieldError(id, invalid);
+        if (invalid) ok = false;
+      }
+      const cambiosInvalid = !payload.cambios_esperados;
+      setFieldError('cambios_esperados', cambiosInvalid);
+      if (cambiosInvalid) ok = false;
+      const idiomaInvalid = !payload.idioma_preferido;
+      setFieldError('idioma_preferido', idiomaInvalid);
+      if (idiomaInvalid) ok = false;
+      const modalidadInvalid = !payload.modalidad_preferida;
+      setFieldError('modalidad_preferida', modalidadInvalid);
+      if (modalidadInvalid) ok = false;
+      return ok;
+    }
+
+    renderOptions();
+
+    if (!token) {
+      submitBtn.disabled = true;
+      showStatus('error', 'Este enlace no es válido o está incompleto. Vuelve a solicitar tu enlace por WhatsApp.');
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!token) return;
+
+      const payload = collectPayload();
+      if (!validate(payload)) {
+        showStatus('error', 'Revisa las preguntas marcadas antes de enviar.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando...';
+
+      try {
+        // IMPORTANTE (Ley 1581): las respuestas clínicas NO se envían al bot de
+        // WhatsApp ni se registran en sus logs. En producción se guardan en el
+        // backend privado de la web; aquí solo notificamos la finalización con
+        // el token de un solo uso.
+        const response = await fetch('/api/internal/form-completed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token })
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.error || 'No se pudo enviar el formulario.');
+        }
+
+        form.querySelectorAll('input, textarea, select, button').forEach((el) => { el.disabled = true; });
+        showStatus('ok', '¡Gracias! Recibimos tu formulario. Te escribiremos por WhatsApp cuando confirmemos el terapeuta ideal para ti.');
+      } catch (error) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Enviar mis respuestas';
+        showStatus('error', error.message || 'No se pudo enviar el formulario. Inténtalo de nuevo.');
+      }
+    });
+  </script>
+</body>
+</html>

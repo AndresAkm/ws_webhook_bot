@@ -17,6 +17,33 @@ if (!/^v\d+\.\d+$/.test(metaApiVersion)) {
 // trailing whitespace and break HMAC signatures or bearer tokens.
 const clean = (value) => (typeof value === 'string' ? value.trim() : '');
 
+function parseMilliseconds(name, fallback) {
+  const raw = clean(process.env[name]);
+  if (!raw) return fallback;
+
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`Invalid ${name} "${raw}". Expected a positive number of milliseconds.`);
+  }
+  return Math.floor(value);
+}
+
+const sessionInactivityReminderMs = parseMilliseconds(
+  'SESSION_INACTIVITY_REMINDER_MS',
+  300_000
+);
+const sessionInactivityCloseMs = parseMilliseconds(
+  'SESSION_INACTIVITY_CLOSE_MS',
+  420_000
+);
+const formTokenTtlMs = parseMilliseconds('FORM_TOKEN_TTL_MS', 24 * 60 * 60 * 1000);
+
+if (sessionInactivityCloseMs <= sessionInactivityReminderMs) {
+  throw new Error(
+    'SESSION_INACTIVITY_CLOSE_MS must be greater than SESSION_INACTIVITY_REMINDER_MS.'
+  );
+}
+
 const config = {
   nodeEnv,
   isDevelopment,
@@ -25,7 +52,21 @@ const config = {
   phoneNumberId: clean(process.env.PHONE_NUMBER_ID),
   verifyToken: clean(process.env.VERIFY_TOKEN),
   appSecret: clean(process.env.APP_SECRET),
-  metaApiVersion
+  metaApiVersion,
+  adminToken: clean(process.env.ADMIN_TOKEN),
+  internalApiToken: clean(process.env.INTERNAL_API_TOKEN),
+  sessionInactivityReminderMs,
+  sessionInactivityCloseMs,
+  formTokenTtlMs,
+  whatsappTemplateB2bInit: clean(process.env.WHATSAPP_TEMPLATE_B2B_INIT) || 'mindora_b2b_inicio',
+  whatsappTemplateLang: clean(process.env.WHATSAPP_TEMPLATE_LANG) || 'es',
+  webFormBaseUrl: clean(process.env.WEB_FORM_BASE_URL) || 'http://localhost:3000/formulario',
+  webTransferPageUrl:
+    clean(process.env.WEB_TRANSFER_PAGE_URL) || 'http://localhost:3000/transferencia',
+  wompiPaymentLink:
+    clean(process.env.WOMPI_PAYMENT_LINK) || 'https://checkout.wompi.co/l/mock-mindora',
+  breBKey: clean(process.env.BRE_B_KEY) || 'mindora@bre-b',
+  wompiFeeCop: 6500
 };
 
 // Required in every environment.
