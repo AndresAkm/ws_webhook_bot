@@ -2,6 +2,8 @@
 // Modela patients[] y b2bWaitlist[] con la estructura real acordada.
 // En producción estas funciones se reemplazan por consultas a Supabase.
 
+import { readDatabase, updateDatabase } from './jsonDb.js';
+
 function normalizeWaId(waId) {
   return String(waId ?? '').replace(/\D/g, '');
 }
@@ -130,7 +132,27 @@ export function findB2BWaitlistByPhone(waId) {
   if (!normalized) return null;
 
   const entry = b2bWaitlist.find((item) => normalizeWaId(item.telefono) === normalized);
-  return entry ? { ...entry } : null;
+  if (entry) return { ...entry };
+
+  // Registered from the company form and persisted in data/db.json.
+  const db = readDatabase();
+  const user = (db.users ?? []).find(
+    (item) =>
+      normalizeWaId(item.waId) === normalized &&
+      (item.userType === 'b2b_waitlist' || item.b2b?.registrationSource === 'company_form')
+  );
+  if (!user) return null;
+
+  return {
+    id: user.b2b?.waitlistId ?? `b2b_db_${normalized}`,
+    telefono: normalized,
+    nombre_completo: user.name ?? null,
+    company_id: user.b2b?.companyId ?? user.companyId ?? null,
+    empresa: user.company ?? user.b2b?.company ?? null,
+    correo: user.correo ?? user.b2b?.correo ?? null,
+    estado: 'en_espera',
+    creado_en: user.b2b?.registeredAt ?? null
+  };
 }
 
 export function ensureB2BWaitlistEntry({
@@ -143,26 +165,76 @@ export function ensureB2BWaitlistEntry({
   const normalized = normalizeWaId(telefono);
   if (!normalized) return null;
 
+  let entry;
   const existing = b2bWaitlist.find((item) => normalizeWaId(item.telefono) === normalized);
   if (existing) {
     existing.nombre_completo = nombre_completo || existing.nombre_completo;
     existing.empresa = empresa || existing.empresa;
     existing.company_id = company_id || existing.company_id;
-    return { ...existing };
+    existing.correo = correo || existing.correo;
+    entry = { ...existing };
+  } else {
+    entry = {
+      id: `b2b_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      telefono: normalized,
+      nombre_completo: nombre_completo || null,
+      company_id: company_id || null,
+      empresa: empresa || null,
+      correo: correo || null,
+      estado: 'en_espera',
+      creado_en: new Date().toISOString()
+    };
+    b2bWaitlist.push(entry);
   }
 
-  const entry = {
-    id: `b2b_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    telefono: normalized,
-    nombre_completo: nombre_completo || null,
-    company_id: company_id || null,
-    empresa: empresa || null,
-    correo: correo || null,
-    estado: 'en_espera',
-    creado_en: new Date().toISOString()
-  };
-  b2bWaitlist.push(entry);
+  // Persist as a Mindora user so the bot flow survives server restarts.
+  const now = new Date().toISOString();
+  updateDatabase((db) => {
+    let user = db.users.find((item) => normalizeWaId(item.waId) === normalized);
+    if (!user) {
+      user = {
+        waId: normalized,
+        userType: 'b2b_waitlist',
+        name: nombre_completo || entry.nombre_completo || null,
+        company: empresa || entry.empresa || null,
+        correo: correo || entry.correo || null,
+        therapist: null,
+        nextAppointment: null,
+        b2b: { status: 'ACTIVE', waitlist: true, company: empresa || entry.empresa || null }
+      };
+      db.users.push(user);
+    } else {
+      if (nombre_completo) user.name = nombre_completo;
+      if (empresa) user.company = empresa;
+      if (correo) user.correo = correo;
+    }
+
+    user.b2b = {
+      ...(user.b2b ?? {}),
+      status: 'ACTIVE',
+      waitlist: true,
+      company: user.company ?? empresa ?? entry.empresa ?? null,
+      companyId: company_id ?? user.b2b?.companyId ?? entry.company_id ?? null,
+      registrationSource: 'company_form',
+      registeredAt: user.b2b?.registeredAt ?? now
+    };
+  });
+
   return { ...entry };
+}
+
+export function recordB2BInitialMessage(telefono, info) {
+  const normalized = normalizeWaId(telefono);
+  if (!normalized) return;
+
+  updateDatabase((db) => {
+    const user = db.users.find((item) => normalizeWaId(item.waId) === normalized);
+    if (!user) return;
+    user.b2b = {
+      ...(user.b2b ?? {}),
+      initialMessage: info
+    };
+  });
 }
 
 // Réplica del JSON oficial de get_patient_cupo_status(patientId):

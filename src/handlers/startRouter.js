@@ -20,6 +20,7 @@ import {
   startCompanyValidationHandoff
 } from './processFlow.js';
 import { readChoice } from './interaction.js';
+import { normalize } from '../utils/messageText.js';
 
 export async function sendUserSourcePrompt(from) {
   await sendInteractiveButtons(
@@ -31,7 +32,7 @@ export async function sendUserSourcePrompt(from) {
   );
 }
 
-export async function routeStart(from) {
+export async function routeStart(from, { text = '' } = {}) {
   const activePatients = findPatientsByPhone(from).filter(
     (patient) => patient.estado_proceso === 'activo'
   );
@@ -64,6 +65,20 @@ export async function routeStart(from) {
       companyId: waitlistEntry.company_id ?? null,
       source: 'b2b_waitlist'
     });
+    return;
+  }
+
+  const normalizedText = normalize(text);
+  if (/\b(particular|cuenta propia)\b/.test(normalizedText)) {
+    await startProcessFlow(from, {
+      tipoProceso: 'particular',
+      source: 'self_web'
+    });
+    return;
+  }
+
+  if (/\b(empresa|convenio|colaborador)\b/.test(normalizedText)) {
+    await startCompanyValidationHandoff(from);
     return;
   }
 

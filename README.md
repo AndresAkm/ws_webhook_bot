@@ -27,6 +27,8 @@ Completa `.env`:
 | `ADMIN_TOKEN` | Opcional en desarrollo; **obligatorio en producción** para el panel `/admin/estados`. Se envía como `X-Admin-Token` o `?token=` |
 | `SESSION_INACTIVITY_REMINDER_MS` | Opcional. Tiempo sin respuesta para recordar "¿Sigues ahí?". Por defecto `300000` (5 minutos) |
 | `SESSION_INACTIVITY_CLOSE_MS` | Opcional. Tiempo total sin respuesta para cerrar la sesión. Por defecto `420000` (7 minutos) |
+| `WHATSAPP_BOT_NUMBER` | Opcional. Número del bot en formato internacional sin `+`, usado en los botones `wa.me`. Por defecto `15551999297` |
+| `WHATSAPP_TEMPLATE_B2B_INIT` | Opcional. Plantilla Utility para el primer contacto B2B. Por defecto `mindora_b2b_inicio` |
 
 > En `development` sin `APP_SECRET` la verificación de firma se omite (solo para pruebas locales).
 
@@ -52,6 +54,17 @@ Usa la URL `https://<subdominio>.ngrok-free.app/webhook` en Meta Developers.
 | `GET` | `/webhook` | No | Verificación de Meta (`hub.mode`, `hub.verify_token`, `hub.challenge`) |
 | `POST` | `/webhook` | Sí (`X-Hub-Signature-256`) | Recepción de mensajes y estados |
 | `GET` | `/solicitud` | No | Front "Datos Personales" con botón de inicio por WhatsApp (`wa.me`) |
+| `GET` | `/formulario?token=...` | Token de un solo uso | Página privada del formulario: datos personales + 11 preguntas de match |
+| `GET` | `/demo` | No | Landing multipágina: inicio con navbar hacia empresas, particulares y pruebas |
+| `GET` | `/demo/empresas` | No | Registro B2B por convenio y listado de pacientes de empresa |
+| `GET` | `/demo/particulares` | No | Acceso particular con botón de WhatsApp y mensaje precargado |
+| `GET` | `/demo/pruebas` | No | Números de prueba, enlaces y ejemplos `curl` |
+| `GET` | `/demo/api/config` | No | Número del bot y plantilla B2B usados por la landing |
+| `GET` | `/demo/api/test-numbers` | No | Números de prueba del seed incluyendo cupo agotado y caso de crisis |
+| `GET` | `/api/forms/context?token=...` | Token de un solo uso | Valida el token y devuelve contexto seguro (proceso, terapia, empresa) |
+| `POST` | `/api/forms/submit` | Token de un solo uso | Valida datos personales + match, guarda en store privado y avisa al bot |
+| `GET` | `/demo/api/b2b` | Token admin | Lista pacientes de convenio registrados (semilla + formulario) |
+| `POST` | `/demo/api/b2b-register` | Token admin | Registra paciente de convenio (datos básicos) y envía el mensaje inicial por WhatsApp |
 | `GET` | `/admin/estados` | No (API sí) | Panel web para cambiar el estado de las solicitudes y probar el bot |
 | `GET` | `/admin/api/estados` | Token admin | Lista usuarios con solicitud, estados disponibles y descripciones |
 | `PATCH` | `/admin/api/estados/:waId` | Token admin | Actualiza `request.status` del usuario (`{ "status": "APPROVED" }`) |
@@ -60,6 +73,41 @@ Usa la URL `https://<subdominio>.ngrok-free.app/webhook` en Meta Developers.
 El front de inicio está en `http://localhost:3000/solicitud` (o `https://<tu-dominio>/solicitud`). El botón abre WhatsApp con el mensaje de solicitud precargado ("Hola, vengo desde la web de Mindora…") para iniciar el flujo guiado.
 
 `POST /webhook` responde `200` inmediatamente y procesa el payload en segundo plano (`setImmediate` + `try/catch`) para evitar reintentos de Meta.
+
+## Landing de pruebas (`/demo`)
+
+La landing está dividida en cuatro páginas con navbar compartida (assets en `public/demo-assets/`):
+
+1. **`/demo` (inicio):** explica el flujo y enlaza a las demás páginas, `/formulario`, `/admin/estados` y `/solicitud`.
+2. **`/demo/empresas`:** formulario de registro de pacientes por empresa (empresa, nombre completo, teléfono WhatsApp y correo opcional). Al enviarlo se guarda el paciente como `b2b_waitlist` con `b2b.registrationSource = "company_form"` en `data/db.json` y se envía la plantilla inicial (`WHATSAPP_TEMPLATE_B2B_INIT`) al número registrado. Si la plantilla no está aprobada o falla el envío, el registro queda guardado y la respuesta es `202` con fallback en logs. Incluye la tabla de pacientes de convenio registrados. Al escribirle al WhatsApp del bot, `routeStart` reconoce al paciente de convenio (incluso después de reiniciar el servidor) y comienza el flujo de autorización, nombre, terapia, confirmación y formulario.
+3. **`/demo/particulares`:** botón de WhatsApp con mensaje precargado que indica que la persona viene por cuenta propia. `routeStart` detecta la intención particular y comienza el flujo B2C sin pasar por la pregunta de empresa o cuenta propia.
+4. **`/demo/pruebas`:** números de prueba del seed (incluido colaborador con cupo agotado y mensaje de crisis), enlaces directos y `curl` de ejemplo para `/demo/api/b2b-register` y el formulario privado.
+
+En desarrollo la API de la landing funciona sin token. En producción requiere `ADMIN_TOKEN` (campo "Token de administración" o header `X-Admin-Token`).
+
+## Formulario privado de match (`/formulario`)
+
+El flujo del bot envía un enlace personal de un solo uso (`token`) al número de WhatsApp. La página `/formulario` valida el token y muestra dos bloques:
+
+1. **Datos personales:** nombre completo, tipo y número de documento, fecha de nacimiento, género, celular, correo y país. Si la terapia es para niños y adolescentes, se piden los datos del acompañante o pariente mayor de edad.
+2. **Cuestionario de match:** las 11 preguntas definidas en `src/forms/matchFormSchema.js`.
+
+Al enviar, `POST /api/forms/submit` valida ambos bloques, guarda las respuestas en `data/private-forms.json` (mock privado, fuera de sesiones y logs de WhatsApp), consume el token y avisa al bot. La sesión de WhatsApp pasa a `WAITING_DAVID_MATCH` y el bot envía la confirmación. La página muestra el agradecimiento con un botón de regreso a WhatsApp (`wa.me`). Las respuestas clínicas nunca se imprimen en logs ni se guardan en `data/db.json`.
+
+Ejemplos con `curl`:
+
+```bash
+# Números de prueba (incluye cupo agotado y caso de crisis)
+curl http://localhost:3000/demo/api/test-numbers
+
+# Contexto seguro del formulario a partir del token
+curl "http://localhost:3000/api/forms/context?token=TOKEN"
+
+# Registro B2B de prueba (en producción agregar -H "X-Admin-Token: $ADMIN_TOKEN")
+curl -X POST http://localhost:3000/demo/api/b2b-register \
+  -H "Content-Type: application/json" \
+  -d '{"empresa":"Empresa Demo S.A.S.","nombre_completo":"Ana Pérez","telefono":"573001112233","correo":"ana@example.com"}'
+```
 
 ## Panel de estados de solicitud
 
@@ -81,6 +129,9 @@ En local (`NODE_ENV=development`) el panel funciona sin token. En producción (`
 ```
 public/
 ├── solicitud.html               # Front minimalista "Solicitud de servicio" (botón a wa.me)
+├── formulario.html              # Datos personales + 11 preguntas de match con token de un solo uso
+├── demo/                        # Landing multipágina (index, empresas, particulares, pruebas)
+├── demo-assets/                 # CSS y JS compartidos por la landing
 └── admin-estados.html           # Panel simple para cambiar estados de solicitud
 src/
 ├── index.js                     # Express, rawBody, montaje de rutas
@@ -88,9 +139,17 @@ src/
 ├── config/requestStatuses.js    # Estados de solicitud, etiquetas y descripciones
 ├── routes/webhook.js            # GET (sin firma) y POST (con firma)
 ├── routes/admin.js              # Panel /admin/estados y API de estados
+├── routes/internal.js           # Endpoints internos (b2b-trigger, form-completed)
+├── routes/demo.js               # Landing /demo, configuración y API de registro B2B
+├── routes/forms.js              # GET /context y POST /submit del formulario privado
 ├── middlewares/verifySignature.js  # HMAC-SHA256 con timingSafeEqual
+├── forms/
+│   ├── matchFormSchema.js       # 11 preguntas de match, validación y scoring
+│   └── personalDataSchema.js    # Opciones y validación de datos personales
 ├── services/
 │   ├── whatsapp.js              # Envío de texto, botones, listas, media, read
+│   ├── b2bRegistration.js       # Registro B2B + envío de plantilla inicial
+│   ├── formCompletion.js        # Consume el token y confirma el formulario por WhatsApp
 │   └── sessionInactivity.js     # Recordatorio a 1 min y cierre automático a 3 min
 ├── handlers/
 │   ├── messageHandler.js        # Webhook, crisis, comandos globales, dedupe y despacho
@@ -107,6 +166,8 @@ src/
 │   ├── jsonDb.js                # Lectura/escritura de data/db.json (mock de base de datos)
 │   ├── db.seed.json             # Datos base para simular usuarios y estados
 │   ├── sessionStore.js          # Sesiones, aceptaciones de política y solicitudes en JSON
+│   ├── formTokenStore.js        # Tokens de un solo uso con expiración
+│   ├── privateFormStore.js      # Respuestas privadas en data/private-forms.json
 │   └── mockHub.js               # Consulta/actualización de usuarios sobre JSON DB
 └── utils/
     ├── businessHours.js         # Horario Mindora (America/Bogota)
@@ -156,6 +217,7 @@ Los mensajes de texto libre solo se pueden enviar dentro de la ventana de 24 h d
    - `AWAITING_POLICY` → autorización de tratamiento de datos (Mindora / VELANJO S.A.S., Ley 1581 de 2012): `Acepto` / `No acepto`. La aceptación se guarda por `waId` en `data/db.json`, así que no se vuelve a pedir en interacciones posteriores (incluido `CANCELAR`/`REINICIAR`). Si se retrocede hasta ese paso después de aceptar, se omite porque la autorización sigue vigente.
    - `ASK_CONVENIO` (lista) → `ASK_TERAPIA` (lista) → `ASK_NOMBRE` → `ASK_TIPO_DOC` (lista: Cédula, Cédula de Extranjería, Pasaporte) → `ASK_NUM_DOC` (Cédula/CE: 6-10 dígitos; Pasaporte: 5-15 alfanuméricos) → `ASK_FECHA_NAC` → `ASK_GENERO` (lista) → `ASK_CELULAR` (botones; "Otro número" pasa a `ASK_CELULAR_OTRO`) → `ASK_CORREO` → `ASK_PAIS` (lista de 10 países) → `CONFIRM_DATA`.
    - **Terapia para Niños y Adolescentes:** desde `ASK_NOMBRE` en adelante el formulario pide los datos del **acompañante o pariente** (se refleja en preguntas, resumen y en `datosDe` de la solicitud guardada). La fecha de nacimiento del acompañante o pariente debe corresponder a una persona mayor de edad (18+).
+   - **Flujo de formulario web:** tras elegir la terapia, `CONFIRM_FORM_DATA` muestra un resumen con `Confirmar datos` / `Cambiar terapia` (también funciona `volver`). Al confirmar se genera el token de un solo uso y se envía el enlace de `/formulario`; la sesión queda en `WEB_FORM_PENDING`. La confirmación final del formulario la procesa `completeFormAndNotify`, que pasa la sesión a `WAITING_DAVID_MATCH` y envía el mensaje de recibido por WhatsApp.
    - `CONFIRM_DATA`: resumen con `Confirmar datos` (`confirm_data`), `Corregir` (`restart_form`) y `Volver`. Al confirmar se guarda la solicitud en `data/db.json` y el usuario pasa a `request_submitted` con `request.status = PENDING_REVIEW`; luego se limpia la sesión y se muestra el menú principal. Si la edición vino de `Actualizar datos`, se actualiza la solicitud existente sin duplicarla y se conserva el tipo de usuario (`active_patient`, etc.).
    - **Corrección de un solo campo:** `restart_form` abre `SELECT_EDIT_FIELD`, una lista con los 10 campos y su valor actual; al elegir uno se pregunta solo ese dato y se vuelve al resumen conservando el resto. El campo en edición se guarda en `session.editField` (no se persiste en `data`).
    - **Retroceder (`volver`, `atras`, `regresar` o `Volver`):** el historial guarda una instantánea del estado y los datos previos en `sessions[waId].history` (máx. 30 pasos). Al retroceder se restaura el paso anterior con sus datos ya ingresados, sin afectar solicitudes confirmadas ni autorizaciones de datos ya aceptadas. En el menú principal y en los submenús se ofrece `Volver` cuando el límite de WhatsApp lo permite; en pasos con 10 opciones (País y corrección de campo) o de texto libre se indica escribir `volver`. Estando en el menú principal, retroceder simplemente lo vuelve a mostrar.
@@ -172,7 +234,10 @@ Todo el estado del bot vive en `data/db.json`, creado automáticamente desde `sr
 - `users`: usuarios y su estado (`active_patient`, `b2b_waitlist`, `b2b_lead`, `request_submitted`) con terapeuta, cita y convenio.
 - `sessions`: conversación en curso por `waId` (`state`, `data`, `editField`, `history` para navegación "volver", `lastActivityAt` y `reminderSentAt` para inactividad).
 - `policyAcceptances`: fecha de aceptación de Ley 1581 por `waId`.
+- `formTokens`: tokens de un solo uso del formulario privado, con `empresa`, `terapia`, `terapiaId`, expiración y uso.
 - `submissions`: solicitudes confirmadas.
+
+Las respuestas del formulario privado (datos personales y cuestionario de match) se guardan aparte en `data/private-forms.json`, fuera de `data/db.json`, las sesiones de WhatsApp y los logs.
 
 El bot lee `data/db.json` en cada mensaje, así que puedes editarlo con el servidor encendido y el siguiente mensaje usará el nuevo estado. Para volver a los datos base:
 

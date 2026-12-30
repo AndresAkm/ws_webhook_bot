@@ -28,6 +28,7 @@ export const PROCESS_STATES = new Set([
   STATES.AWAITING_POLICY,
   STATES.ASK_PROCESS_NAME,
   STATES.ASK_PROCESS_THERAPY,
+  STATES.CONFIRM_FORM_DATA,
   STATES.WEB_FORM_PENDING,
   STATES.OPERATION_HANDOFF
 ]);
@@ -35,6 +36,19 @@ export const PROCESS_STATES = new Set([
 const COMPANY_HANDOFF_OPTIONS = [
   { id: 'handoff_particular', title: 'Continuar particular' },
   { id: 'human_handoff', title: 'Hablar con persona' }
+];
+
+const FORM_CONFIRM_OPTIONS = [
+  {
+    id: 'confirm_form_data',
+    title: 'Confirmar datos',
+    label: 'Confirmar datos'
+  },
+  {
+    id: 'change_therapy',
+    title: 'Cambiar terapia',
+    label: 'Cambiar terapia'
+  }
 ];
 
 async function sendPolicyPrompt(from) {
@@ -66,6 +80,29 @@ async function sendTerapiaPrompt(from) {
       }
     ]
   });
+}
+
+function buildFormConfirmationText(data) {
+  const name = data?.nombre ? `, ${data.nombre}` : '';
+  const proceso =
+    data?.tipoProceso === 'colaborador'
+      ? `Convenio empresarial${data?.empresa ? ` (${data.empresa})` : ''}`
+      : 'Particular';
+  return (
+    `Revisa tus datos${name} antes de continuar:\n\n` +
+    `- Proceso: ${proceso}\n` +
+    `- Tipo de terapia: ${data?.terapia ?? 'No indicada'}\n\n` +
+    'Si todo está correcto, confirma para recibir el enlace del formulario privado de un solo uso.'
+  );
+}
+
+async function sendFormConfirmationPrompt(from, data) {
+  await sendInteractiveButtons(
+    from,
+    buildFormConfirmationText(data),
+    FORM_CONFIRM_OPTIONS.map(({ id, title }) => ({ id, title })),
+    { header: 'Confirmar datos', footer: 'Mindora - Datos protegidos' }
+  );
 }
 
 async function continueAfterPolicy(from, data) {
@@ -159,7 +196,10 @@ async function sendFormLink(from, data) {
     waId: from,
     tipoProceso: data.tipoProceso,
     patientId: data.patientId ?? null,
-    nombre: data.nombre ?? null
+    nombre: data.nombre ?? null,
+    empresa: data.empresa ?? null,
+    terapia: data.terapia ?? null,
+    terapiaId: data.terapiaId ?? null
   });
   const url = buildFormUrl(tokenRecord.token);
 
@@ -202,6 +242,8 @@ function resumeProcessPrompt(from, data) {
       return sendNamePrompt(from);
     case STATES.ASK_PROCESS_THERAPY:
       return sendTerapiaPrompt(from);
+    case STATES.CONFIRM_FORM_DATA:
+      return sendFormConfirmationPrompt(from, data?.data ?? {});
     case STATES.OPERATION_HANDOFF:
       return sendCompanyHandoffPrompt(from);
     case STATES.WEB_FORM_PENDING: {
@@ -285,7 +327,30 @@ export async function handleProcessFlow(from, message, session, text) {
         terapia: getOptionLabel(choice),
         terapiaId: choice.id
       };
-      await sendFormLink(from, data);
+      updateSession(from, { state: STATES.CONFIRM_FORM_DATA, data });
+      await sendFormConfirmationPrompt(from, data);
+      return;
+    }
+
+    case STATES.CONFIRM_FORM_DATA: {
+      const choice = await readChoice(from, message, FORM_CONFIRM_OPTIONS, () =>
+        sendFormConfirmationPrompt(from, session.data ?? {})
+      );
+      if (!choice) return;
+
+      if (choice.id === 'change_therapy') {
+        updateSession(from, {
+          state: STATES.ASK_PROCESS_THERAPY,
+          data: { ...(session.data ?? {}), terapia: null, terapiaId: null }
+        });
+        await sendTerapiaPrompt(from);
+        return;
+      }
+
+      if (choice.id === 'confirm_form_data') {
+        await sendFormLink(from, session.data ?? {});
+        return;
+      }
       return;
     }
 

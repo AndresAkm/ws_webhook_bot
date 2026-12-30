@@ -1,6 +1,6 @@
 import { sendTextMessage } from '../services/whatsapp.js';
 import { STATES } from './flowConfig.js';
-import { getSession, clearSession } from '../store/sessionStore.js';
+import { getSession, clearSession, updateSession } from '../store/sessionStore.js';
 import { findPatientById } from '../store/mockHub.js';
 import { enterPatientMenu, resumePatientState, PATIENT_STATES } from './patientFlow.js';
 import { resumeProcessState, PROCESS_STATES } from './processFlow.js';
@@ -101,6 +101,27 @@ export async function goBack(from) {
       await enterPatientMenu(from, patient);
       return;
     }
+  }
+
+  if (session.state === STATES.ASK_PROCESS_THERAPY) {
+    updateSession(from, { state: STATES.ASK_PROCESS_NAME });
+    await resumeProcessState(from, { ...session, state: STATES.ASK_PROCESS_NAME });
+    return;
+  }
+
+  if (session.state === STATES.CONFIRM_FORM_DATA) {
+    updateSession(from, {
+      state: STATES.ASK_PROCESS_THERAPY,
+      data: { ...(session.data ?? {}), terapia: null, terapiaId: null }
+    });
+    await resumeProcessState(from, { ...session, state: STATES.ASK_PROCESS_THERAPY });
+    return;
+  }
+
+  if (session.state === STATES.WEB_FORM_PENDING) {
+    updateSession(from, { state: STATES.CONFIRM_FORM_DATA });
+    await resumeProcessState(from, { ...session, state: STATES.CONFIRM_FORM_DATA });
+    return;
   }
 
   clearSession(from);

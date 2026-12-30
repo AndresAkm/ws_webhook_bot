@@ -82,6 +82,21 @@
     button.secondary { background: #fff; color: var(--primary); border: 1px solid var(--border); }
     button.secondary:hover:not(:disabled) { background: #f1f7f4; }
 
+    .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-link:hover { background: #f1f7f4; }
+
     .section { margin-top: 22px; }
     .section-head {
       display: flex;
@@ -189,7 +204,10 @@
           </div>
           <button id="reload-btn" type="button" class="secondary">Cargar / actualizar</button>
         </div>
-        <p class="muted">Panel de prueba · Mindora</p>
+        <div class="topbar-right">
+          <p class="muted">Panel de prueba · Mindora</p>
+          <a class="back-link" href="/demo">← Volver a la landing</a>
+        </div>
       </div>
     </header>
 

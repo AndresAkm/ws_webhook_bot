@@ -63,6 +63,7 @@ const config = {
   webFormBaseUrl: clean(process.env.WEB_FORM_BASE_URL) || 'http://localhost:3000/formulario',
   webTransferPageUrl:
     clean(process.env.WEB_TRANSFER_PAGE_URL) || 'http://localhost:3000/transferencia',
+  whatsappBotNumber: clean(process.env.WHATSAPP_BOT_NUMBER) || '15551999297',
   wompiPaymentLink:
     clean(process.env.WOMPI_PAYMENT_LINK) || 'https://checkout.wompi.co/l/mock-mindora',
   breBKey: clean(process.env.BRE_B_KEY) || 'mindora@bre-b',

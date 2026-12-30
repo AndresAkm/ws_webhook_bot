@@ -3,131 +3,265 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mindora | Formulario privado</title>
+  <meta name="theme-color" content="#042F5D" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Formulario privado | Mindora</title>
+  <link rel="stylesheet" href="/demo/assets/demo.css" />
   <style>
-    :root { color-scheme: light; --brand: #3f5f8f; --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --bg: #f8fafc; --err: #b91c1c; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); }
-    main { max-width: 760px; margin: 0 auto; padding: 32px 18px 64px; }
-    header { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 22px; }
-    h1 { margin: 0 0 8px; font-size: 1.5rem; color: var(--brand); }
-    p.lead { margin: 0; color: var(--muted); line-height: 1.5; }
-    .private-note { margin-top: 14px; font-size: .88rem; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 10px 12px; color: #3730a3; }
-    fieldset { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 0 0 18px; }
-    legend { font-weight: 700; padding: 0 6px; color: var(--brand); }
+    main { max-width: 820px; margin: 0 auto; padding: 32px 18px 64px; }
+    .brand-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .brand-mark { width: 40px; height: 40px; flex: none; display: grid; place-items: center; background: var(--primary); color: var(--white); border-radius: 10px; font-size: 19px; font-weight: 700; }
+    .brand-name { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .brand-sub { margin: 2px 0 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    fieldset { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin: 0 0 18px; }
+    legend { font-weight: 700; padding: 0 6px; color: var(--primary); }
     .question { padding: 14px 0; border-bottom: 1px solid #f1f5f9; }
     .question:last-child { border-bottom: 0; }
     .question > label.title { display: block; font-weight: 600; margin-bottom: 10px; line-height: 1.4; }
     .option { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; line-height: 1.4; }
     .option input { margin-top: 4px; }
-    .hint { display: block; color: var(--muted); font-size: .86rem; margin-top: 6px; }
-    textarea, input[type="text"], select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; background: #fff; }
-    textarea { min-height: 100px; resize: vertical; }
-    .error { color: var(--err); font-size: .86rem; margin-top: 6px; display: none; }
-    .error.visible { display: block; }
-    button[type="submit"] { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-    button[type="submit"]:disabled { opacity: .55; cursor: not-allowed; }
-    #status { margin-top: 16px; padding: 14px; border-radius: 12px; display: none; line-height: 1.5; }
-    #status.ok { display: block; background: #dcfce7; border: 1px solid #86efac; color: #166534; }
-    #status.error { display: block; background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; }
+    .hint-inline { display: block; color: var(--muted); font-size: .86rem; margin-top: 6px; }
+    textarea { min-height: 100px; }
+    .field-error { display: none; margin: 5px 0 0; color: var(--err); font-size: .85rem; }
+    .field-error.visible { display: block; }
+    .private-note { margin-top: 14px; font-size: .88rem; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 10px 12px; color: #3730a3; }
+    .context-box { display: grid; gap: 4px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--field); font-size: 13px; }
+    .context-box code { font-size: 12px; color: var(--primary); }
+    .status-icon { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    .success-actions { margin-top: 18px; display: grid; gap: 10px; }
+    .wa-icon { width: 20px; height: 20px; flex: none; }
+    @media (max-width: 560px) { main { padding: 20px 12px 44px; } }
   </style>
 </head>
 <body>
   <main>
-    <header>
-      <h1>Cuestionario de match terapéutico</h1>
-      <p class="lead">Cuéntanos un poco sobre ti para ayudarte a encontrar al terapeuta ideal. Te tomará pocos minutos.</p>
-      <div class="private-note">Tus respuestas son confidenciales y se guardan en la plataforma privada de Mindora. No se comparten por WhatsApp.</div>
-    </header>
+    <div class="brand-header">
+      <div class="brand-mark" aria-hidden="true">M</div>
+      <div>
+        <p class="brand-name">Mindora</p>
+        <p class="brand-sub">VELANJO S.A.S. · Formulario privado</p>
+      </div>
+    </div>
 
-    <form id="match-form" novalidate>
-      <fieldset>
-        <legend>Bloque A — Motivo y enfoque</legend>
+    <section id="loading-state" class="card">
+      <h2>Validando enlace...</h2>
+      <p class="hint" style="margin-bottom: 0">Estamos verificando tu token de un solo uso.</p>
+    </section>
 
-        <div class="question" data-question="razones_principales">
-          <label class="title">1. ¿Cuáles son las razones principales por las que quieres iniciar un proceso de psicoterapia?</label>
-          <div id="razones_principales_options"></div>
-          <div class="error" id="error_razones_principales">Selecciona al menos una opción.</div>
+    <section id="invalid-state" class="card" hidden>
+      <div class="status-icon" aria-hidden="true">!</div>
+      <h2 id="invalid-title">Este enlace no es válido</h2>
+      <p class="hint" id="invalid-message">
+        Vuelve a solicitar tu enlace por WhatsApp para continuar con el formulario privado.
+      </p>
+      <a class="btn btn-primary" id="invalid-wa" href="https://wa.me/15551999297" target="_blank" rel="noopener noreferrer">
+        <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.347-.347.52-.52.174-.174.232-.298.347-.497.115-.199.058-.372-.029-.52-.086-.15-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+        </svg>
+        <span>Volver a WhatsApp</span>
+      </a>
+    </section>
+
+    <section id="form-state" hidden>
+      <header class="card" style="margin-bottom: 18px">
+        <h2 style="font-size: 22px">Formulario privado de ingreso</h2>
+        <p class="hint">
+          Completa tus datos personales y el cuestionario de preferencias. Tus respuestas se
+          guardan en la plataforma privada de Mindora y no se comparten por WhatsApp.
+        </p>
+        <div class="private-note">
+          Tus respuestas son confidenciales y se manejan conforme a la Ley 1581 de 2012. No se
+          registran en los logs ni en las sesiones del bot de WhatsApp.
         </div>
+        <div class="context-box" id="context-box" hidden></div>
+      </header>
 
-        <div class="question" data-question="razon_identificada">
-          <label class="title">2. Sobre tus razones para iniciar un proceso de psicoterapia, ¿cuál de estas te identifica mejor?</label>
-          <div id="razon_identificada_options"></div>
-          <div class="error" id="error_razon_identificada">Selecciona una opción.</div>
-        </div>
+      <form id="private-form" novalidate>
+        <fieldset>
+          <legend id="personal-legend">Datos personales</legend>
+          <p class="hint" id="personal-hint" style="margin-bottom: 8px"></p>
 
-        <div class="question" data-question="expectativas_terapia">
-          <label class="title">3. Tus expectativas con la terapia son...</label>
-          <div id="expectativas_terapia_options"></div>
-          <div class="error" id="error_expectativas_terapia">Selecciona una opción.</div>
-        </div>
+          <div class="field">
+            <label for="nombre_completo">Nombre completo <span>(obligatorio)</span></label>
+            <input id="nombre_completo" name="nombre_completo" type="text" maxlength="80" autocomplete="name" required />
+            <p class="field-error" id="error_nombre_completo"></p>
+          </div>
 
-        <div class="question" data-question="afirmacion_estilo_personal">
-          <label class="title">4. ¿Con cuál de las siguientes afirmaciones te sientes más identificado(a)?</label>
-          <div id="afirmacion_estilo_personal_options"></div>
-          <div class="error" id="error_afirmacion_estilo_personal">Selecciona una opción.</div>
-        </div>
+          <div class="field">
+            <label for="tipo_documento">Tipo de documento <span>(obligatorio)</span></label>
+            <select id="tipo_documento" name="tipo_documento" required>
+              <option value="">Selecciona...</option>
+              <option value="Cédula">Cédula</option>
+              <option value="Cédula de Extranjería">Cédula de Extranjería</option>
+              <option value="Pasaporte">Pasaporte</option>
+            </select>
+            <p class="field-error" id="error_tipo_documento"></p>
+          </div>
 
-        <div class="question" data-question="afirmacion_proceso_terapia">
-          <label class="title">5. ¿Con cuál de las siguientes afirmaciones te sientes más identificado(a)?</label>
-          <div id="afirmacion_proceso_terapia_options"></div>
-          <div class="error" id="error_afirmacion_proceso_terapia">Selecciona una opción.</div>
-        </div>
+          <div class="field">
+            <label for="numero_documento">Número de documento <span>(obligatorio)</span></label>
+            <input id="numero_documento" name="numero_documento" type="text" maxlength="15" autocomplete="off" required />
+            <p class="help">Cédula o CE: 6 a 10 dígitos. Pasaporte: 5 a 15 caracteres alfanuméricos.</p>
+            <p class="field-error" id="error_numero_documento"></p>
+          </div>
 
-        <div class="question" data-question="afirmacion_rol_terapeuta">
-          <label class="title">6. ¿Con cuál de las siguientes afirmaciones te sientes más identificado(a)?</label>
-          <div id="afirmacion_rol_terapeuta_options"></div>
-          <div class="error" id="error_afirmacion_rol_terapeuta">Selecciona una opción.</div>
-        </div>
+          <div class="field">
+            <label for="fecha_nacimiento">Fecha de nacimiento <span>(DD/MM/AAAA, obligatorio)</span></label>
+            <input id="fecha_nacimiento" name="fecha_nacimiento" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" required />
+            <p class="field-error" id="error_fecha_nacimiento"></p>
+          </div>
 
-        <div class="question" data-question="cambios_esperados">
-          <label class="title" for="cambios_esperados">7. ¿Qué cambios esperas lograr con la terapia?</label>
-          <textarea id="cambios_esperados" name="cambios_esperados" maxlength="1000" required></textarea>
-          <div class="error" id="error_cambios_esperados">Cuéntanos brevemente qué cambios esperas lograr.</div>
-        </div>
-      </fieldset>
+          <div class="field">
+            <label for="genero">Género <span>(obligatorio)</span></label>
+            <select id="genero" name="genero" required>
+              <option value="">Selecciona...</option>
+              <option value="Femenino">Femenino</option>
+              <option value="Masculino">Masculino</option>
+              <option value="No binario">No binario</option>
+              <option value="Otro">Otro</option>
+              <option value="Prefiero no decir">Prefiero no decir</option>
+            </select>
+            <p class="field-error" id="error_genero"></p>
+          </div>
 
-      <fieldset>
-        <legend>Bloque B — Preferencias adicionales</legend>
+          <div class="field">
+            <label for="celular">Celular <span>(obligatorio)</span></label>
+            <input id="celular" name="celular" type="tel" inputmode="tel" maxlength="20" placeholder="573001112233" required />
+            <p class="field-error" id="error_celular"></p>
+          </div>
 
-        <div class="question" data-question="preferencia_sexo_terapeuta">
-          <label class="title">8. Si es importante para ti elegir el sexo de tu psicoterapeuta, cuéntanos tu preferencia:</label>
-          <div id="preferencia_sexo_terapeuta_options"></div>
-          <div class="error" id="error_preferencia_sexo_terapeuta">Selecciona una opción.</div>
-        </div>
+          <div class="field">
+            <label for="correo">Correo electrónico <span>(obligatorio)</span></label>
+            <input id="correo" name="correo" type="email" maxlength="254" autocomplete="email" required />
+            <p class="field-error" id="error_correo"></p>
+          </div>
 
-        <div class="question" data-question="enfoque_preferido">
-          <label class="title" for="enfoque_preferido">9. ¿Tienes algún enfoque de psicoterapia preferido?</label>
-          <input id="enfoque_preferido" name="enfoque_preferido" type="text" maxlength="200" placeholder="Ej: Cognitivo-conductual, Psicoanalítico, Humanista..." />
-          <span class="hint">Este campo es opcional. Si no conoces los enfoques, puedes dejarlo en blanco.</span>
-        </div>
+          <div class="field" style="margin-bottom: 0">
+            <label for="pais">País de residencia <span>(obligatorio)</span></label>
+            <select id="pais" name="pais" required>
+              <option value="">Selecciona...</option>
+              <option value="Colombia">Colombia</option>
+              <option value="Venezuela">Venezuela</option>
+              <option value="Ecuador">Ecuador</option>
+              <option value="Perú">Perú</option>
+              <option value="México">México</option>
+              <option value="Argentina">Argentina</option>
+              <option value="Chile">Chile</option>
+              <option value="Estados Unidos">Estados Unidos</option>
+              <option value="España">España</option>
+              <option value="Canadá">Canadá</option>
+            </select>
+            <p class="field-error" id="error_pais"></p>
+          </div>
+        </fieldset>
 
-        <div class="question" data-question="idioma_preferido">
-          <label class="title" for="idioma_preferido">10. ¿En qué idioma prefieres tu terapia?</label>
-          <select id="idioma_preferido" name="idioma_preferido" required>
-            <option value="Español" selected>Español</option>
-            <option value="Inglés">Inglés</option>
-            <option value="Portugués">Portugués</option>
-            <option value="Francés">Francés</option>
-          </select>
-          <div class="error" id="error_idioma_preferido">Selecciona un idioma.</div>
-        </div>
+        <fieldset>
+          <legend>Bloque A — Motivo y enfoque</legend>
 
-        <div class="question" data-question="modalidad_preferida">
-          <label class="title">11. ¿Qué modalidad de terapia prefieres?</label>
-          <label class="option"><input type="radio" name="modalidad_preferida" value="Virtual" /> <span><strong>Virtual</strong> — Sesiones por videollamada desde cualquier lugar</span></label>
-          <label class="option"><input type="radio" name="modalidad_preferida" value="Presencial" /> <span><strong>Presencial</strong> — Solo disponible en Medellín, Colombia</span></label>
-          <div class="error" id="error_modalidad_preferida">Selecciona una modalidad.</div>
-        </div>
-      </fieldset>
+          <div class="question" data-question="razones_principales">
+            <label class="title">1. ¿Cuáles son las razones principales por las que quieres iniciar un proceso de psicoterapia?</label>
+            <div id="razones_principales_options"></div>
+            <p class="field-error" id="error_razones_principales"></p>
+          </div>
 
-      <button type="submit" id="submit-btn">Enviar mis respuestas</button>
-      <div id="status" role="status" aria-live="polite"></div>
-    </form>
+          <div class="question" data-question="razon_identificada">
+            <label class="title">2. Sobre tus razones para iniciar un proceso de psicoterapia, ¿cuál de estas te identifica mejor?</label>
+            <div id="razon_identificada_options"></div>
+            <p class="field-error" id="error_razon_identificada"></p>
+          </div>
+
+          <div class="question" data-question="expectativas_terapia">
+            <label class="title">3. Tus expectativas con la terapia son...</label>
+            <div id="expectativas_terapia_options"></div>
+            <p class="field-error" id="error_expectativas_terapia"></p>
+          </div>
+
+          <div class="question" data-question="afirmacion_estilo_personal">
+            <label class="title">4. ¿Con cuál de las siguientes afirmaciones te sientes más identificado(a)?</label>
+            <div id="afirmacion_estilo_personal_options"></div>
+            <p class="field-error" id="error_afirmacion_estilo_personal"></p>
+          </div>
+
+          <div class="question" data-question="afirmacion_proceso_terapia">
+            <label class="title">5. ¿Con cuál de las siguientes afirmaciones te sientes más identificado(a)?</label>
+            <div id="afirmacion_proceso_terapia_options"></div>
+            <p class="field-error" id="error_afirmacion_proceso_terapia"></p>
+          </div>
+
+          <div class="question" data-question="afirmacion_rol_terapeuta">
+            <label class="title">6. ¿Con cuál de las siguientes afirmaciones te sientes más identificado(a)?</label>
+            <div id="afirmacion_rol_terapeuta_options"></div>
+            <p class="field-error" id="error_afirmacion_rol_terapeuta"></p>
+          </div>
+
+          <div class="question" data-question="cambios_esperados">
+            <label class="title" for="cambios_esperados">7. ¿Qué cambios esperas lograr con la terapia?</label>
+            <textarea id="cambios_esperados" name="cambios_esperados" maxlength="1000" required></textarea>
+            <p class="field-error" id="error_cambios_esperados"></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Bloque B — Preferencias adicionales</legend>
+
+          <div class="question" data-question="preferencia_sexo_terapeuta">
+            <label class="title">8. Si es importante para ti elegir el sexo de tu psicoterapeuta, cuéntanos tu preferencia:</label>
+            <div id="preferencia_sexo_terapeuta_options"></div>
+            <p class="field-error" id="error_preferencia_sexo_terapeuta"></p>
+          </div>
+
+          <div class="question" data-question="enfoque_preferido">
+            <label class="title" for="enfoque_preferido">9. ¿Tienes algún enfoque de psicoterapia preferido?</label>
+            <input id="enfoque_preferido" name="enfoque_preferido" type="text" maxlength="200" placeholder="Ej: Cognitivo-conductual, Psicoanalítico, Humanista..." />
+            <span class="hint-inline">Este campo es opcional. Si no conoces los enfoques, puedes dejarlo en blanco.</span>
+            <p class="field-error" id="error_enfoque_preferido"></p>
+          </div>
+
+          <div class="question" data-question="idioma_preferido">
+            <label class="title" for="idioma_preferido">10. ¿En qué idioma prefieres tu terapia?</label>
+            <select id="idioma_preferido" name="idioma_preferido" required>
+              <option value="Español" selected>Español</option>
+              <option value="Inglés">Inglés</option>
+              <option value="Portugués">Portugués</option>
+              <option value="Francés">Francés</option>
+            </select>
+            <p class="field-error" id="error_idioma_preferido"></p>
+          </div>
+
+          <div class="question" data-question="modalidad_preferida">
+            <label class="title">11. ¿Qué modalidad de terapia prefieres?</label>
+            <label class="option"><input type="radio" name="modalidad_preferida" value="Virtual" /> <span><strong>Virtual</strong> — Sesiones por videollamada desde cualquier lugar</span></label>
+            <label class="option"><input type="radio" name="modalidad_preferida" value="Presencial" /> <span><strong>Presencial</strong> — Solo disponible en Medellín, Colombia</span></label>
+            <p class="field-error" id="error_modalidad_preferida"></p>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn-primary" id="submit-btn">Enviar mis respuestas</button>
+        <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section id="success-state" class="card" hidden>
+      <div class="status-icon" aria-hidden="true" style="color: var(--ok)">✓</div>
+      <h2>¡Gracias! Recibimos tu formulario</h2>
+      <p class="hint">
+        Estamos confirmando el terapeuta ideal para ti. Te escribiremos por WhatsApp cuando esté
+        listo.
+      </p>
+      <p class="hint" id="success-detail" style="margin-bottom: 0"></p>
+      <div class="success-actions">
+        <a class="btn btn-primary" id="success-wa" href="https://wa.me/15551999297" target="_blank" rel="noopener noreferrer">
+          <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.347-.347.52-.52.174-.174.232-.298.347-.497.115-.199.058-.372-.029-.52-.086-.15-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+          </svg>
+          <span>Volver a WhatsApp</span>
+        </a>
+      </div>
+    </section>
   </main>
 
   <script>
-    const QUESTIONS = {
+    const QUESTION_OPTIONS = {
       razones_principales: {
         type: 'multi',
         options: [
@@ -185,11 +319,62 @@
       }
     };
 
+    const PERSONAL_FIELDS = [
+      'nombre_completo',
+      'tipo_documento',
+      'numero_documento',
+      'fecha_nacimiento',
+      'genero',
+      'celular',
+      'correo',
+      'pais'
+    ];
+
+    const loadingState = document.getElementById('loading-state');
+    const invalidState = document.getElementById('invalid-state');
+    const formState = document.getElementById('form-state');
+    const successState = document.getElementById('success-state');
+    const form = document.getElementById('private-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const statusBox = document.getElementById('form-status');
+    const contextBox = document.getElementById('context-box');
+    const token = new URLSearchParams(window.location.search).get('token') || '';
+
+    let botNumber = '15551999297';
+    let context = null;
+
+    function showState(which) {
+      loadingState.hidden = which !== 'loading';
+      invalidState.hidden = which !== 'invalid';
+      formState.hidden = which !== 'form';
+      successState.hidden = which !== 'success';
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function waHref(message) {
+      return `https://wa.me/${botNumber}?text=${encodeURIComponent(message)}`;
+    }
+
+    function setWaLink(anchor, message) {
+      if (!anchor) return;
+      anchor.href = waHref(message);
+    }
+
+    function showInvalid(title, message) {
+      document.getElementById('invalid-title').textContent = title;
+      document.getElementById('invalid-message').textContent = message;
+      setWaLink(
+        document.getElementById('invalid-wa'),
+        'Hola, necesito un nuevo enlace para el formulario privado de Mindora.'
+      );
+      showState('invalid');
+    }
+
     function renderOptions() {
-      for (const [id, spec] of Object.entries(QUESTIONS)) {
+      for (const [id, spec] of Object.entries(QUESTION_OPTIONS)) {
         const container = document.getElementById(`${id}_options`);
         if (!container) continue;
-        spec.options.forEach((option, index) => {
+        spec.options.forEach((option) => {
           const label = document.createElement('label');
           label.className = 'option';
           const input = document.createElement('input');
@@ -201,71 +386,245 @@
           label.append(input, span);
           container.append(label);
         });
+
+        if (spec.type === 'multi') {
+          container.addEventListener('change', () => {
+            const checked = [...container.querySelectorAll('input:checked')];
+            if (checked.length > 0) setFieldError(id, false);
+          });
+        }
       }
     }
 
-    const form = document.getElementById('match-form');
-    const submitBtn = document.getElementById('submit-btn');
-    const statusBox = document.getElementById('status');
-    const token = new URLSearchParams(window.location.search).get('token') || '';
-
-    function showStatus(kind, message) {
-      statusBox.className = kind;
-      statusBox.textContent = message;
-    }
-
-    function setFieldError(id, visible) {
+    function setFieldError(id, message) {
       const el = document.getElementById(`error_${id}`);
-      if (el) el.className = visible ? 'error visible' : 'error';
+      if (!el) return;
+      if (!message) {
+        el.textContent = '';
+        el.classList.remove('visible');
+        return;
+      }
+      el.textContent = message;
+      el.classList.add('visible');
     }
 
-    function collectPayload() {
+    function clearErrors() {
+      document.querySelectorAll('.field-error').forEach((el) => {
+        el.textContent = '';
+        el.classList.remove('visible');
+      });
+      statusBox.className = 'form-status';
+      statusBox.textContent = '';
+    }
+
+    function clearFieldErrors() {
+      document.querySelectorAll('.field-error').forEach((el) => {
+        el.textContent = '';
+        el.classList.remove('visible');
+      });
+    }
+
+    function applyContext(data) {
+      context = data;
+      const fragments = [];
+      if (data.nombre) fragments.push(`<span>Paciente: <strong>${escapeHtml(data.nombre)}</strong></span>`);
+      const tipo = data.tipoProceso === 'colaborador' ? 'Convenio empresarial' : 'Particular';
+      fragments.push(`<span>Proceso: <code>${escapeHtml(tipo)}</code></span>`);
+      if (data.empresa) fragments.push(`<span>Empresa: <code>${escapeHtml(data.empresa)}</code></span>`);
+      if (data.terapia) fragments.push(`<span>Terapia: <code>${escapeHtml(data.terapia)}</code></span>`);
+      contextBox.innerHTML = fragments.join('');
+      contextBox.hidden = fragments.length === 0;
+
+      const legend = document.getElementById('personal-legend');
+      const hint = document.getElementById('personal-hint');
+      if (data.esNinosAdolescentes) {
+        legend.textContent = 'Datos del acompañante o pariente';
+        hint.textContent =
+          'La terapia elegida es para niños y adolescentes. Registra los datos del acompañante o pariente mayor de edad.';
+      } else {
+        legend.textContent = 'Datos personales';
+        hint.textContent = 'Completa tus datos de contacto e identificación.';
+      }
+
+      if (data.nombre) document.getElementById('nombre_completo').value = data.nombre;
+      if (data.celular) document.getElementById('celular').value = data.celular;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function collectPersonal() {
+      const data = {};
+      for (const id of PERSONAL_FIELDS) {
+        data[id] = document.getElementById(id).value.trim();
+      }
+      return data;
+    }
+
+    function collectMatch() {
       const payload = {};
-      for (const [id, spec] of Object.entries(QUESTIONS)) {
+      for (const [id, spec] of Object.entries(QUESTION_OPTIONS)) {
         const inputs = [...document.querySelectorAll(`input[name="${id}"]:checked`)];
         payload[id] = spec.type === 'multi' ? inputs.map((i) => i.value) : inputs[0]?.value || '';
       }
       payload.cambios_esperados = document.getElementById('cambios_esperados').value.trim();
       payload.enfoque_preferido = document.getElementById('enfoque_preferido').value.trim();
       payload.idioma_preferido = document.getElementById('idioma_preferido').value;
-      payload.modalidad_preferida = document.querySelector('input[name="modalidad_preferida"]:checked')?.value || '';
+      payload.modalidad_preferida =
+        document.querySelector('input[name="modalidad_preferida"]:checked')?.value || '';
       return payload;
     }
 
-    function validate(payload) {
+    function validateClient(personal, match) {
       let ok = true;
-      for (const [id, spec] of Object.entries(QUESTIONS)) {
-        const value = payload[id];
-        const invalid = spec.type === 'multi' ? !Array.isArray(value) || value.length === 0 : !value;
-        setFieldError(id, invalid);
+
+      const nameValid = /^[\p{L}\s]{4,80}$/u.test(personal.nombre_completo) &&
+        personal.nombre_completo.split(/\s+/).filter(Boolean).length >= 2;
+      setFieldError('nombre_completo', nameValid ? '' : 'Escribe nombres y apellidos (solo letras y espacios).');
+      if (!nameValid) ok = false;
+
+      const tipo = personal.tipo_documento;
+      if (!['Cédula', 'Cédula de Extranjería', 'Pasaporte'].includes(tipo)) {
+        setFieldError('tipo_documento', 'Selecciona un tipo de documento.');
+        ok = false;
+      } else {
+        setFieldError('tipo_documento', '');
+      }
+
+      const docValid = tipo === 'Pasaporte'
+        ? /^[A-Za-z0-9]{5,15}$/.test(personal.numero_documento)
+        : /^\d{6,10}$/.test(personal.numero_documento);
+      setFieldError('numero_documento', docValid ? '' : 'Número de documento inválido.');
+      if (!docValid) ok = false;
+
+      const dateMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(personal.fecha_nacimiento);
+      let dateValid = false;
+      if (dateMatch) {
+        const day = Number(dateMatch[1]);
+        const month = Number(dateMatch[2]);
+        const year = Number(dateMatch[3]);
+        const date = new Date(Date.UTC(year, month - 1, day));
+        dateValid =
+          date.getUTCFullYear() === year &&
+          date.getUTCMonth() === month - 1 &&
+          date.getUTCDate() === day &&
+          date.getTime() <= Date.now();
+      }
+      setFieldError('fecha_nacimiento', dateValid ? '' : 'Escribe una fecha válida (DD/MM/AAAA).');
+      if (!dateValid) ok = false;
+
+      if (!personal.genero) {
+        setFieldError('genero', 'Selecciona una opción.');
+        ok = false;
+      } else {
+        setFieldError('genero', '');
+      }
+
+      const phoneDigits = personal.celular.replace(/[\s().-]/g, '');
+      const phoneValid = /^\+?\d{10,15}$/.test(phoneDigits);
+      setFieldError('celular', phoneValid ? '' : 'Escribe un celular válido (10 a 15 dígitos).');
+      if (!phoneValid) ok = false;
+
+      const emailValid = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(personal.correo);
+      setFieldError('correo', emailValid ? '' : 'Escribe un correo válido.');
+      if (!emailValid) ok = false;
+
+      if (!personal.pais) {
+        setFieldError('pais', 'Selecciona un país.');
+        ok = false;
+      } else {
+        setFieldError('pais', '');
+      }
+
+      for (const [id, spec] of Object.entries(QUESTION_OPTIONS)) {
+        const value = match[id];
+        const invalid = spec.type === 'multi'
+          ? !Array.isArray(value) || value.length === 0
+          : !value;
+        setFieldError(id, invalid ? 'Selecciona una opción.' : '');
         if (invalid) ok = false;
       }
-      const cambiosInvalid = !payload.cambios_esperados;
-      setFieldError('cambios_esperados', cambiosInvalid);
-      if (cambiosInvalid) ok = false;
-      const idiomaInvalid = !payload.idioma_preferido;
-      setFieldError('idioma_preferido', idiomaInvalid);
-      if (idiomaInvalid) ok = false;
-      const modalidadInvalid = !payload.modalidad_preferida;
-      setFieldError('modalidad_preferida', modalidadInvalid);
-      if (modalidadInvalid) ok = false;
+
+      if (!match.cambios_esperados) {
+        setFieldError('cambios_esperados', 'Cuéntanos brevemente qué cambios esperas lograr.');
+        ok = false;
+      } else {
+        setFieldError('cambios_esperados', '');
+      }
+
+      if (!match.idioma_preferido) {
+        setFieldError('idioma_preferido', 'Selecciona un idioma.');
+        ok = false;
+      } else {
+        setFieldError('idioma_preferido', '');
+      }
+
+      if (!match.modalidad_preferida) {
+        setFieldError('modalidad_preferida', 'Selecciona una modalidad.');
+        ok = false;
+      } else {
+        setFieldError('modalidad_preferida', '');
+      }
+
       return ok;
     }
 
-    renderOptions();
+    async function loadConfig() {
+      try {
+        const response = await fetch('/demo/api/config');
+        const data = await response.json();
+        if (data.botNumber) botNumber = data.botNumber;
+      } catch {
+        // Keep fallback bot number.
+      }
+    }
 
-    if (!token) {
-      submitBtn.disabled = true;
-      showStatus('error', 'Este enlace no es válido o está incompleto. Vuelve a solicitar tu enlace por WhatsApp.');
+    async function init() {
+      renderOptions();
+      await loadConfig();
+
+      if (!token) {
+        showInvalid('Este enlace no es válido', 'El enlace está incompleto. Vuelve a solicitar tu enlace por WhatsApp.');
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/forms/context?token=${encodeURIComponent(token)}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if (response.status === 409) {
+            showInvalid('Este formulario ya fue completado', 'El enlace de un solo uso ya fue utilizado. Escríbenos por WhatsApp si necesitas ayuda.');
+          } else if (response.status === 410) {
+            showInvalid('El enlace expiró', 'Solicita un nuevo enlace por WhatsApp para completar el formulario.');
+          } else {
+            showInvalid('Este enlace no es válido', 'Vuelve a solicitar tu enlace por WhatsApp para continuar.');
+          }
+          return;
+        }
+
+        applyContext(data);
+        showState('form');
+      } catch (error) {
+        showInvalid('No pudimos validar el enlace', 'Revisa tu conexión e inténtalo de nuevo, o solicita un nuevo enlace por WhatsApp.');
+      }
     }
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!token) return;
+      clearErrors();
 
-      const payload = collectPayload();
-      if (!validate(payload)) {
-        showStatus('error', 'Revisa las preguntas marcadas antes de enviar.');
+      const personal = collectPersonal();
+      const match = collectMatch();
+
+      if (!validateClient(personal, match)) {
+        statusBox.className = 'form-status err';
+        statusBox.textContent = 'Revisa los campos marcados antes de enviar.';
         return;
       }
 
@@ -273,29 +632,41 @@
       submitBtn.textContent = 'Enviando...';
 
       try {
-        // IMPORTANTE (Ley 1581): las respuestas clínicas NO se envían al bot de
-        // WhatsApp ni se registran en sus logs. En producción se guardan en el
-        // backend privado de la web; aquí solo notificamos la finalización con
-        // el token de un solo uso.
-        const response = await fetch('/api/internal/form-completed', {
+        const response = await fetch('/api/forms/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token })
+          body: JSON.stringify({ token, personal, match })
         });
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
+          if (data.errors && typeof data.errors === 'object') {
+            clearFieldErrors();
+            for (const [field, message] of Object.entries(data.errors)) {
+              setFieldError(field, message);
+            }
+          }
           throw new Error(data.error || 'No se pudo enviar el formulario.');
         }
 
-        form.querySelectorAll('input, textarea, select, button').forEach((el) => { el.disabled = true; });
-        showStatus('ok', '¡Gracias! Recibimos tu formulario. Te escribiremos por WhatsApp cuando confirmemos el terapeuta ideal para ti.');
+        document.getElementById('success-detail').textContent = data.messageSent === false
+          ? 'El formulario quedó guardado. El mensaje de confirmación por WhatsApp puede tardar un poco más.'
+          : 'También te enviamos un mensaje de confirmación por WhatsApp.';
+        setWaLink(
+          document.getElementById('success-wa'),
+          'Hola, ya completé mi formulario privado de Mindora.'
+        );
+        form.reset();
+        showState('success');
       } catch (error) {
+        statusBox.className = 'form-status err';
+        statusBox.textContent = error.message || 'No se pudo enviar el formulario. Inténtalo de nuevo.';
         submitBtn.disabled = false;
         submitBtn.textContent = 'Enviar mis respuestas';
-        showStatus('error', error.message || 'No se pudo enviar el formulario. Inténtalo de nuevo.');
       }
     });
+
+    init();
   </script>
 </body>
 </html>

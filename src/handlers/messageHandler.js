@@ -322,7 +322,7 @@ async function processIncomingMessage(message) {
 
   if (!session) {
     if (message.type === 'text' && isStartTrigger(text)) {
-      await routeStart(from);
+      await routeStart(from, { text });
       return;
     }
 
@@ -394,7 +394,7 @@ async function processIncomingMessage(message) {
 
   switch (session.state) {
     case STATES.START:
-      await routeStart(from);
+      await routeStart(from, { text });
       return;
     case STATES.ASK_PROCESS_SELECT:
       await handleProcessSelection(from, message, session);

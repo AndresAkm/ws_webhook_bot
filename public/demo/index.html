@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#042F5D" />
+  <title>Hub de pruebas | Mindora</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23042F5D'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="/demo/assets/demo.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="/demo" aria-label="Mindora Hub de pruebas">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>
+        <span class="brand-name">Mindora</span>
+        <span class="brand-sub">Hub de pruebas</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="/demo" class="active">Inicio</a>
+      <a href="/demo/empresas">Empresas</a>
+      <a href="/demo/particulares">Particulares</a>
+      <a href="/demo/pruebas">Pruebas</a>
+      <a href="/admin/estados">Panel de estados</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <h1>Hub de pruebas del flujo Mindora</h1>
+      <p class="lead">
+        Un espacio centralizado para probar el registro de pacientes por parte de las empresas,
+        el contacto automático por WhatsApp, el flujo de pacientes particulares y el formulario
+        privado de datos personales y preferencias.
+      </p>
+    </section>
+
+    <section class="flow-grid" aria-label="Flujo definido">
+      <div class="card flow-step">
+        <span class="step-number">1</span>
+        <div>
+          <h3>Registro de pacientes (empresa)</h3>
+          <p>
+            La empresa registra los datos básicos del paciente con convenio. Mindora guarda el
+            registro y el bot envía el mensaje inicial al número indicado.
+          </p>
+          <span class="chip ok">Listo para probar</span>
+        </div>
+      </div>
+      <div class="card flow-step">
+        <span class="step-number">2</span>
+        <div>
+          <h3>Cuestionario inicial en WhatsApp</h3>
+          <p>
+            El paciente autoriza datos (Ley 1581), confirma nombre, terapia y proceso. El bot genera
+            un token único y entrega el enlace al formulario privado.
+          </p>
+          <span class="chip ok">Listo para probar</span>
+        </div>
+      </div>
+      <div class="card flow-step">
+        <span class="step-number">3</span>
+        <div>
+          <h3>Formulario privado y confirmación</h3>
+          <p>
+            La página privada recibe datos personales y el cuestionario de match, confirma al bot
+            y muestra un botón para volver al chat de WhatsApp.
+          </p>
+          <span class="chip ok">Listo para probar</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card section-block">
+      <h2>Entrar por tipo de flujo</h2>
+      <p class="hint">Cada flujo tiene su propia página dentro de la navbar.</p>
+      <div class="links-grid">
+        <a class="link-card" href="/demo/empresas">
+          <strong>Empresas (convenio)</strong>
+          <span>Registrar pacientes con convenio empresarial y ver el estado de contacto.</span>
+        </a>
+        <a class="link-card" href="/demo/particulares">
+          <strong>Pacientes particulares</strong>
+          <span>Botón de WhatsApp con mensaje precargado para iniciar un proceso particular.</span>
+        </a>
+        <a class="link-card" href="/demo/pruebas">
+          <strong>Pruebas y números</strong>
+          <span>Números de prueba, enlaces a herramientas y comandos curl de los endpoints.</span>
+        </a>
+        <a class="link-card" href="/formulario">
+          <strong>Formulario privado</strong>
+          <span>Página exclusiva que se abre solo con el token generado por el bot.</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Notas para las pruebas con WhatsApp</h2>
+      <p class="hint" style="margin-bottom: 10px">
+        En entorno de desarrollo Meta solo permite enviar mensajes a los números de prueba
+        autorizados en el panel de la app. Registra o simula con esos números.
+      </p>
+      <div class="note">
+        La landing no almacena respuestas clínicas. Los datos sensibles se manejan únicamente en
+        la página privada del formulario y en el mock privado definido para pruebas.
+      </div>
+    </section>
+
+    <footer>
+      Mindora (VELANJO S.A.S.) - Atención administrativa, no clínica. Si estás en crisis, llama al
+      123 o a la Línea 106.
+    </footer>
+  </main>
+</body>
+</html>

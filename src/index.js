@@ -4,6 +4,8 @@ import { config } from './config/env.js';
 import webhookRoutes from './routes/webhook.js';
 import adminRoutes from './routes/admin.js';
 import internalRoutes from './routes/internal.js';
+import demoRoutes from './routes/demo.js';
+import formRoutes from './routes/forms.js';
 import { checkCredentials } from './services/whatsapp.js';
 import { ensureDatabase, DB_FILE } from './store/jsonDb.js';
 import { startInactivityScheduler } from './services/sessionInactivity.js';
@@ -31,6 +33,8 @@ app.use(
 app.use('/webhook', webhookRoutes);
 app.use('/admin', adminRoutes);
 app.use('/api/internal', internalRoutes);
+app.use('/api/forms', formRoutes);
+app.use('/demo', demoRoutes);
 
 // Front page: starts the guided WhatsApp flow via wa.me
 app.get('/solicitud', (req, res) => {

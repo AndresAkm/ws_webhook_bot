@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#042F5D" />
+  <title>Pruebas - Hub de pruebas | Mindora</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23042F5D'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="/demo/assets/demo.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="/demo" aria-label="Mindora Hub de pruebas">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>
+        <span class="brand-name">Mindora</span>
+        <span class="brand-sub">Hub de pruebas</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="/demo">Inicio</a>
+      <a href="/demo/empresas">Empresas</a>
+      <a href="/demo/particulares">Particulares</a>
+      <a href="/demo/pruebas" class="active">Pruebas</a>
+      <a href="/admin/estados">Panel de estados</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <h1>Números de prueba y herramientas</h1>
+      <p class="lead">
+        Casos simulados para el bot, accesos directos y comandos curl para probar los endpoints
+        internos de integración.
+      </p>
+    </section>
+
+    <section class="card section-block">
+      <h2>Números de prueba</h2>
+      <p class="hint">
+        Cualquier otro número sin proceso ni registro B2B se comporta como usuario nuevo B2C.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Número (waId)</th>
+              <th>Escenario</th>
+            </tr>
+          </thead>
+          <tbody id="numbers-body">
+            <tr><td colspan="2" class="empty">Cargando números de prueba...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card section-block">
+      <h2>Accesos directos</h2>
+      <p class="hint">Páginas y paneles del flujo.</p>
+      <div class="links-grid">
+        <a class="link-card" href="/demo/empresas">
+          <strong>Registro de empresas</strong>
+          <span>Registrar pacientes de convenio y ver su estado.</span>
+        </a>
+        <a class="link-card" href="/demo/particulares">
+          <strong>Flujo particular</strong>
+          <span>Botón a WhatsApp con el mensaje precargado.</span>
+        </a>
+        <a class="link-card" href="/formulario">
+          <strong>Formulario privado</strong>
+          <span>Requiere token de un solo uso generado por el bot.</span>
+        </a>
+        <a class="link-card" href="/admin/estados">
+          <strong>Panel de estados</strong>
+          <span>Cambiar el estado de solicitudes y notificar al usuario.</span>
+        </a>
+        <a class="link-card" href="/solicitud">
+          <strong>Landing de solicitud</strong>
+          <span>Acceso B2C existente.</span>
+        </a>
+        <a class="link-card" href="/">
+          <strong>Health check</strong>
+          <span>Verificación de que el servicio está arriba.</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card section-block">
+      <h2>Curl: disparo inicial B2B</h2>
+      <p class="hint">
+        Registra un paciente de convenio en la DB local y envía la plantilla inicial. Si
+        <code>INTERNAL_API_TOKEN</code> está configurado, agrega el header.
+      </p>
+      <pre id="curl-b2b"></pre>
+    </section>
+
+    <section class="card">
+      <h2>Curl: formulario privado completado</h2>
+      <p class="hint">
+        Notifica al bot que el backend privado terminó el formulario (solo con el token de un solo
+        uso; nunca con respuestas clínicas). Requiere un token vigente creado por el bot.
+      </p>
+      <pre id="curl-form"></pre>
+    </section>
+
+    <footer>
+      Mindora (VELANJO S.A.S.) - Los datos sensibles no se registran en logs ni en la sesión de WhatsApp.
+    </footer>
+  </main>
+
+  <script src="/demo/assets/demo.js"></script>
+  <script>
+    const { escapeHtml } = window.MindoraDemo;
+
+    const origin = window.location.origin;
+
+    document.getElementById('curl-b2b').textContent =
+      `curl -X POST "${origin}/api/internal/b2b-trigger" \\\n` +
+      `  -H "Content-Type: application/json" \\\n` +
+      `  -H "X-Internal-Token: $INTERNAL_API_TOKEN" \\\n` +
+      `  -d '{"telefono":"573001112233","nombre_completo":"Laura Martínez","empresa":"Empresa Demo S.A.S.","company_id":"cmp_demo","correo":"laura@empresa.example"}'`;
+
+    document.getElementById('curl-form').textContent =
+      `curl -X POST "${origin}/api/internal/form-completed" \\\n` +
+      `  -H "Content-Type: application/json" \\\n` +
+      `  -H "X-Internal-Token: $INTERNAL_API_TOKEN" \\\n` +
+      `  -d '{"token":"<TOKEN_DE_UN_SOLO_USO>"}'`;
+
+    (async function loadNumbers() {
+      const body = document.getElementById('numbers-body');
+      try {
+        const response = await fetch('/demo/api/test-numbers');
+        const data = await response.json();
+        if (!Array.isArray(data.numbers) || data.numbers.length === 0) {
+          body.innerHTML = '<tr><td colspan="2" class="empty">Sin números de prueba configurados.</td></tr>';
+          return;
+        }
+        body.innerHTML = data.numbers
+          .map(
+            (item) => `
+              <tr>
+                <td><code>${escapeHtml(item.waId)}</code></td>
+                <td><strong>${escapeHtml(item.label)}</strong><br><span class="hint" style="margin: 0">${escapeHtml(item.description)}</span></td>
+              </tr>
+            `
+          )
+          .join('');
+      } catch (error) {
+        body.innerHTML =
+          `<tr><td colspan="2" class="empty">${escapeHtml(error.message || 'No se pudieron cargar los números.')}</td></tr>`;
+      }
+    })();
+  </script>
+</body>
+</html>

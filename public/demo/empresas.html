@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#042F5D" />
+  <title>Empresas - Hub de pruebas | Mindora</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23042F5D'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="/demo/assets/demo.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="/demo" aria-label="Mindora Hub de pruebas">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>
+        <span class="brand-name">Mindora</span>
+        <span class="brand-sub">Hub de pruebas</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="/demo">Inicio</a>
+      <a href="/demo/empresas" class="active">Empresas</a>
+      <a href="/demo/particulares">Particulares</a>
+      <a href="/demo/pruebas">Pruebas</a>
+      <a href="/admin/estados">Panel de estados</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <h1>Registro de pacientes por empresa</h1>
+      <p class="lead">
+        Formulario que entregaría la empresa para registrar a sus empleados o beneficiarios con
+        convenio. Al registrar, Mindora guarda los datos básicos y el bot envía el mensaje
+        inicial por WhatsApp al número indicado.
+      </p>
+    </section>
+
+    <section class="card token-bar" aria-label="Acceso a la API de pruebas">
+      <div class="field-inline">
+        <label for="admin-token">Token de administración (solo si ADMIN_TOKEN está configurado)</label>
+        <input id="admin-token" type="password" autocomplete="off" placeholder="Déjalo vacío en desarrollo" />
+      </div>
+      <button type="button" class="secondary" id="save-token">Guardar token</button>
+      <span class="hint" id="token-status" style="margin: 0; flex-basis: 100%"></span>
+    </section>
+
+    <div class="layout">
+      <section class="card" aria-labelledby="registro-title">
+        <h2 id="registro-title">Registrar paciente de convenio</h2>
+        <p class="hint">
+          Datos básicos que llegan a Mindora. Si la plantilla de WhatsApp no está aprobada en Meta,
+          el registro queda guardado y se registra un fallback en los logs.
+        </p>
+        <form id="b2b-form" novalidate>
+          <div class="field">
+            <label for="empresa">Empresa <span>(obligatorio)</span></label>
+            <input id="empresa" name="empresa" type="text" maxlength="120" placeholder="Empresa Demo S.A.S." required />
+          </div>
+          <div class="field">
+            <label for="nombre_completo">Nombre completo del paciente <span>(obligatorio)</span></label>
+            <input id="nombre_completo" name="nombre_completo" type="text" maxlength="120" placeholder="Nombre y apellidos" required />
+          </div>
+          <div class="field">
+            <label for="telefono">Teléfono WhatsApp <span>(obligatorio)</span></label>
+            <input id="telefono" name="telefono" type="tel" inputmode="numeric" maxlength="20" placeholder="573001112233" required />
+            <p class="help">
+              10 a 15 dígitos con indicativo del país. Debe ser un número autorizado en el panel de
+              pruebas de Meta para recibir mensajes en desarrollo.
+            </p>
+          </div>
+          <div class="field">
+            <label for="correo">Correo <span>(opcional)</span></label>
+            <input id="correo" name="correo" type="email" maxlength="120" placeholder="paciente@empresa.com" />
+          </div>
+          <button type="submit" id="register-btn">Registrar y enviar mensaje inicial</button>
+          <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="pacientes-title">
+        <div class="list-head">
+          <div>
+            <h2 id="pacientes-title">Pacientes de convenio registrados</h2>
+            <p class="hint" style="margin-bottom: 0">
+              Plantilla configurada: <code id="template-name">mindora_b2b_inicio</code>
+            </p>
+          </div>
+          <button type="button" class="secondary" id="refresh-btn">Actualizar</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Paciente</th>
+                <th>Empresa</th>
+                <th>Teléfono</th>
+                <th>Mensaje inicial</th>
+                <th>Sesión del bot</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="patients-body">
+              <tr><td colspan="6" class="empty">Cargando pacientes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="card section-block" style="margin-top: 22px">
+      <h2>Después del registro</h2>
+      <p class="hint">
+        Cuando el paciente responde al WhatsApp del bot, el flujo de convenio se inicia
+        automáticamente: autorización Ley 1581, nombre, terapia, confirmación de datos y enlace
+        al formulario privado.
+      </p>
+      <div class="note">
+        El número registrado debe estar autorizado en el panel de desarrolladores de Meta mientras
+        la app esté en modo de prueba. En producción se usa la plantilla aprobada configurada en
+        <code>WHATSAPP_TEMPLATE_B2B_INIT</code>.
+      </div>
+    </section>
+
+    <footer>
+      Mindora (VELANJO S.A.S.) - Los registros base se guardan en <code>data/db.json</code>.
+    </footer>
+  </main>
+
+  <script src="/demo/assets/demo.js"></script>
+  <script>
+    const { api, escapeHtml, formatDate, initTokenBar, setTokenStatus } = window.MindoraDemo;
+
+    const form = document.getElementById('b2b-form');
+    const submitBtn = document.getElementById('register-btn');
+    const formStatus = document.getElementById('form-status');
+    const patientsBody = document.getElementById('patients-body');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const templateNameEl = document.getElementById('template-name');
+
+    function initialMessageBadge(info) {
+      if (!info) return '<span class="mini-badge neutral">Pendiente</span>';
+      if (info.sent) {
+        return `<span class="mini-badge ok">Enviado</span><br><code>${escapeHtml(formatDate(info.sentAt))}</code>`;
+      }
+      return `<span class="mini-badge warn">Fallback</span><br><code>${escapeHtml(info.errorCode ?? 'sin código')}</code>`;
+    }
+
+    function sessionLabel(state) {
+      return state
+        ? `<code>${escapeHtml(state)}</code>`
+        : '<span class="mini-badge neutral">Sin sesión</span>';
+    }
+
+    function renderPatients(users) {
+      if (!Array.isArray(users) || users.length === 0) {
+        patientsBody.innerHTML =
+          '<tr><td colspan="6" class="empty">Aún no hay pacientes de convenio registrados.</td></tr>';
+        return;
+      }
+
+      patientsBody.innerHTML = users
+        .map((user) => {
+          const name = escapeHtml(user.name || 'Sin nombre');
+          const company = escapeHtml(user.company || '-');
+          const phone = escapeHtml(user.waId || '-');
+          const email = user.email ? `<br><code>${escapeHtml(user.email)}</code>` : '';
+          const registered = user.registeredAt
+            ? `<br><code>${escapeHtml(formatDate(user.registeredAt))}</code>`
+            : '';
+          return `
+            <tr>
+              <td><strong>${name}</strong>${email}${registered}</td>
+              <td>${company}</td>
+              <td><code>${phone}</code></td>
+              <td>${initialMessageBadge(user.initialMessage)}</td>
+              <td>${sessionLabel(user.sessionState)}</td>
+              <td><button type="button" class="secondary small copy-phone" data-phone="${phone}">Copiar</button></td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    async function loadPatients() {
+      refreshBtn.disabled = true;
+      try {
+        const data = await api('/demo/api/b2b');
+        if (data.template) templateNameEl.textContent = data.template;
+        renderPatients(data.users);
+      } catch (error) {
+        patientsBody.innerHTML =
+          `<tr><td colspan="6" class="empty">${escapeHtml(error.message)}</td></tr>`;
+        if (/token|habilitado/i.test(error.message)) {
+          setTokenStatus(
+            'La API de pruebas está protegida: escribe el token de administración y pulsa "Guardar token".'
+          );
+        }
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    function setFormStatus(kind, message) {
+      formStatus.className = `form-status ${kind}`;
+      formStatus.textContent = message;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const payload = {
+        empresa: document.getElementById('empresa').value.trim(),
+        nombre_completo: document.getElementById('nombre_completo').value.trim(),
+        telefono: document.getElementById('telefono').value.replace(/\D/g, ''),
+        correo: document.getElementById('correo').value.trim()
+      };
+
+      if (!payload.empresa || !payload.nombre_completo) {
+        setFormStatus('err', 'Empresa y nombre completo son obligatorios.');
+        return;
+      }
+      if (!/^\d{10,15}$/.test(payload.telefono)) {
+        setFormStatus('err', 'Escribe un teléfono válido de 10 a 15 dígitos con indicativo.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      setFormStatus('pending', 'Registrando paciente y enviando mensaje inicial...');
+
+      try {
+        const data = await api('/demo/api/b2b-register', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+
+        if (data.sent) {
+          setFormStatus(
+            'ok',
+            `Paciente registrado y mensaje inicial enviado con la plantilla "${data.template}".`
+          );
+        } else {
+          setFormStatus(
+            'warn',
+            `Paciente registrado, pero el mensaje inicial no se pudo enviar. ${data.warning || ''}`
+          );
+        }
+
+        form.reset();
+        await loadPatients();
+      } catch (error) {
+        setFormStatus('err', error.message);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    patientsBody.addEventListener('click', async (event) => {
+      const button = event.target.closest('.copy-phone');
+      if (!button) return;
+      try {
+        await navigator.clipboard.writeText(button.dataset.phone || '');
+        const original = button.textContent;
+        button.textContent = 'Copiado';
+        setTimeout(() => {
+          button.textContent = original;
+        }, 1200);
+      } catch {
+        // Clipboard not available; nothing else to do.
+      }
+    });
+
+    refreshBtn.addEventListener('click', loadPatients);
+
+    initTokenBar(() => loadPatients());
+    loadPatients();
+  </script>
+</body>
+</html>
